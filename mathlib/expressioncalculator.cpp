@@ -665,7 +665,7 @@ float ramp( float x, float a, float b )
 	return ( x - a ) / ( b - a );
 }
 
-float lerp( float x, float a, float b )
+float vlerp( float x, float a, float b )
 {
 	return a + x * ( b - a );
 }
@@ -709,16 +709,16 @@ bool CExpressionCalculator::Parse3ArgFunc( const char *&expr )
 			m_stack.Push( ramp( f1, f2, f3 ) );
 			break;
 		case 3: // lerp
-			m_stack.Push( lerp( f1, f2, f3 ) );
+			m_stack.Push( vlerp( f1, f2, f3 ) );
 			break;
 		case 4: // cramp
 			m_stack.Push( clamp( ramp( f1, f2, f3 ), 0, 1 ) );
 			break;
 		case 5: // clerp
-			m_stack.Push( clamp( lerp( f1, f2, f3 ), f2, f3 ) );
+			m_stack.Push( clamp( vlerp( f1, f2, f3 ), f2, f3 ) );
 			break;
 		case 6: // elerp
-			m_stack.Push( lerp( smoothstep( f1 ), f2, f3 ) );
+			m_stack.Push( vlerp( smoothstep( f1 ), f2, f3 ) );
 			break;
 		case 7: // noise
 			m_stack.Push( ImprovedPerlinNoise( Vector( f1, f2, f3 ) ) );
@@ -732,12 +732,12 @@ bool CExpressionCalculator::Parse3ArgFunc( const char *&expr )
 //bool CExpressionCalculator::Parse4ArgFunc( const char *&expr );
 
 /*
-rescale (X,Xa,Xb,Ya,Yb) : lerp(ramp(X,Xa,Xb),Ya,Yb)
+rescale (X,Xa,Xb,Ya,Yb) : vlerp(ramp(X,Xa,Xb),Ya,Yb)
 crescale(X,Xa,Xb,Ya,Yb) : clamp(rescale(X,Xa,Xb,Ya,Yb),Ya,Yb)
 */
 float rescale( float x, float a, float b, float c, float d )
 {
-	return lerp( ramp( x, a, b ), c, d );
+	return vlerp( ramp( x, a, b ), c, d );
 }
 
 bool CExpressionCalculator::Parse5ArgFunc( const char *&expr )
