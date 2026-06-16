@@ -130,16 +130,21 @@ public:
 	{
 		return ( pOther == m_pObject );
 	}	
+	FORCEINLINE bool operator==( std::nullptr_t ) const { return m_pObject == nullptr; }
+	FORCEINLINE bool operator!=( std::nullptr_t ) const { return m_pObject != nullptr; }
+	FORCEINLINE bool operator!=( T const *pOther ) const { return !operator==(pOther); }
 
 	FORCEINLINE bool operator==( T *pOther ) const
 	{
 		return ( pOther == m_pObject );
 	}	
+	FORCEINLINE bool operator!=( T *pOther ) const { return !operator==(pOther); }
 
 	FORCEINLINE bool operator==( const CUtlReference& o ) const
 	{
 		return ( o.m_pObject == m_pObject );
 	}	
+	FORCEINLINE bool operator!=( const CUtlReference& o ) const { return !operator==(o); }
 
 public:
 	CUtlReference *m_pNext;
