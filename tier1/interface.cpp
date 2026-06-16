@@ -450,9 +450,21 @@ CSysModule *Sys_LoadModule( const char *pModuleName )
 		}
 		else
 		{
+#if defined(LINUX64)
+			Q_snprintf( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), "%s/bin/linux64/%s", szCwd, pModuleName );
+#else
 			Q_snprintf( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), "%s/bin/%s", szCwd, pModuleName );
+#endif
 		}
 		hDLL = Sys_LoadLibrary( szAbsoluteModuleName );
+#if defined(LINUX64)
+		if ( !hDLL )
+		{
+			// fallback to bin/
+			Q_snprintf( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), "%s/bin/%s", szCwd, pModuleName );
+			hDLL = Sys_LoadLibrary( szAbsoluteModuleName );
+		}
+#endif
 #endif // _PS3
 	}
 
