@@ -448,8 +448,8 @@ int CHostage::OnTakeDamage_Alive( const CTakeDamageInfo &info )
 	// say something
 	if ( hostage_is_silent.GetBool() == false )
 	{
-		AIConcept_t concept( "Pain" );
-		GetExpresser()->Speak( concept );
+		AIConcept_t aiConcept( "Pain" );
+		GetExpresser()->Speak( aiConcept );
 	}
 
 	CCSPlayer *player = ToCSPlayer( info.GetAttacker() );
@@ -1422,8 +1422,8 @@ void CHostage::Follow( CCSPlayer *leader )
 		// say something
 		if ( hostage_is_silent.GetBool() == false )
 		{
-			AIConcept_t concept( "StartFollowing" );
-			GetExpresser()->Speak( concept, "leaderteam:CT" );		
+			AIConcept_t aiConcept( "StartFollowing" );
+			GetExpresser()->Speak( aiConcept, "leaderteam:CT" );
 		}
 
 		// emit hostage_follows event
@@ -1635,8 +1635,8 @@ void CHostage::SetHostageStartFollowingPlayer( CCSPlayer *pPlayer )
 		if ( hostage_is_silent.GetBool() == false )
 		{
 			// say something
-			AIConcept_t concept( "StopFollowing" );
-			GetExpresser()->Speak( concept, "leaderteam:CT" );
+			AIConcept_t aiConcept( "StopFollowing" );
+			GetExpresser()->Speak( aiConcept, "leaderteam:CT" );
 		}
 	}
 	else
@@ -1708,8 +1708,8 @@ void CHostage::DropHostage( Vector vecPosition, bool bIsRescued )
 		// say something
 		if ( hostage_is_silent.GetBool() == false )
 		{
-			AIConcept_t concept( "StopFollowing" );
-			GetExpresser()->Speak( concept, "leaderteam:CT" );
+			AIConcept_t aiConcept( "StopFollowing" );
+			GetExpresser()->Speak( aiConcept, "leaderteam:CT" );
 		}
 
 		m_nHostageState = k_EHostageStates_GettingDropped;

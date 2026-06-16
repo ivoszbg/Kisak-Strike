@@ -105,7 +105,7 @@ public:
 	void InputPitchShiftPlayback( inputdata_t &inputdata );
 	void InputTriggerEvent( inputdata_t &inputdata );
 
-	// If the scene is playing, finds an actor in the scene who can respond to the specified concept token
+	// If the scene is playing, finds an actor in the scene who can respond to the specified aiConcept token
 	void InputInterjectResponse( inputdata_t &inputdata );
 
 	// If this scene is waiting on an actor, give up and quit trying.

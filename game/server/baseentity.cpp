@@ -7881,8 +7881,8 @@ void CBaseEntity::DispatchResponse( const char *conceptName )
 		return;
 
 	AI_CriteriaSet set;
-	// Always include the concept name
-	set.AppendCriteria( "concept", conceptName, CONCEPT_WEIGHT );
+	// Always include the aiConcept name
+	set.AppendCriteria( "aiConcept", conceptName, CONCEPT_WEIGHT );
 	// Let NPC fill in most match criteria
 	ModifyOrAppendCriteria( set );
 

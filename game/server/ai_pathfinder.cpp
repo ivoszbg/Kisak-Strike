@@ -2005,7 +2005,7 @@ bool CAI_Pathfinder::TestTriangulationRoute( Navigation_t navType, const Vector&
 // Output :
 //-----------------------------------------------------------------------------
 
-// FIXME: this has no concept that the blocker may not be exactly along the vecStart, vecEnd vector.
+// FIXME: this has no aiConcept that the blocker may not be exactly along the vecStart, vecEnd vector.
 // FIXME: it should take a position (and size?) to avoid
 // FIXME: this does the position checks in the same order as GiveWay() so they tend to fight each other when both are active
 #define MAX_TRIAGULATION_DIST (32*12)

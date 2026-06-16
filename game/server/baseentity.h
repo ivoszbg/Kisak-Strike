@@ -49,7 +49,7 @@ class CPortal_Base2D;
 
 
 
-// Matching the high level concept is significantly better than other criteria
+// Matching the high level aiConcept is significantly better than other criteria
 // FIXME:  Could do this in the script file by making it required and bumping up weighting there instead...
 #define CONCEPT_WEIGHT 5.0f
 

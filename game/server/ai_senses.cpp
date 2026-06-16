@@ -76,7 +76,7 @@ BEGIN_SIMPLE_DATADESC( CAI_Senses )
 	DEFINE_UTLVECTOR(m_SeenMisc, 		FIELD_EHANDLE ),
 	//								m_SeenArrays		(not saved, rebuilt)
 
-	// Could fold these three and above timer into one concept, but would invalidate savegames
+	// Could fold these three and above timer into one aiConcept, but would invalidate savegames
 	DEFINE_FIELD( m_TimeLastLookHighPriority, 	FIELD_TIME	),
 	DEFINE_FIELD( m_TimeLastLookNPCs, 	FIELD_TIME	),
 	DEFINE_FIELD( m_TimeLastLookMisc, 	FIELD_TIME	),

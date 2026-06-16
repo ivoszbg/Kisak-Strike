@@ -120,7 +120,7 @@ private:
 
 	bool m_bCapBlocked;
 
-	float m_flNextSpeakForwardConceptTime; // used to have players speak the forward concept every X seconds
+	float m_flNextSpeakForwardConceptTime; // used to have players speak the forward aiConcept every X seconds
 	CHandle<CTriggerAreaCapture> m_hAreaCap;
 };
 

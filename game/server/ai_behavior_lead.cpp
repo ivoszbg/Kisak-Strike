@@ -993,7 +993,7 @@ void CAI_LeadBehavior::RunTask( const Task_t *pTask )
 
 //-------------------------------------
 
-bool CAI_LeadBehavior::Speak( AIConcept_t concept )
+bool CAI_LeadBehavior::Speak( AIConcept_t aiConcept )
 {
 	CAI_Expresser *pExpresser = GetOuter()->GetExpresser();
 	if ( !pExpresser )
@@ -1004,18 +1004,18 @@ bool CAI_LeadBehavior::Speak( AIConcept_t concept )
 		return false;
 
 	// If we haven't said the start speech, don't nag
-	bool bNag = ( FStrEq(concept,TLK_LEAD_COMINGBACK) || FStrEq(concept, TLK_LEAD_CATCHUP) || FStrEq(concept, TLK_LEAD_RETRIEVE) );
+	bool bNag = ( FStrEq(aiConcept,TLK_LEAD_COMINGBACK) || FStrEq(aiConcept, TLK_LEAD_CATCHUP) || FStrEq(aiConcept, TLK_LEAD_RETRIEVE) );
 	if ( !m_hasspokenstart && bNag )
 		return false;
 
 	if ( hl2_episodic.GetBool() )
 	{
-		// If we're a player ally, only speak the concept if we're allowed to.
+		// If we're a player ally, only speak the aiConcept if we're allowed to.
 		// This allows the response rules to control it better (i.e. handles respeakdelay)
 		// We ignore nag timers for this, because the response rules will control refire rates.
 		CAI_PlayerAlly *pAlly = dynamic_cast<CAI_PlayerAlly*>(GetOuter());
 		if ( pAlly )
- 			return pAlly->SpeakIfAllowed( concept, GetConceptModifiers( concept ) );
+			return pAlly->SpeakIfAllowed( aiConcept, GetConceptModifiers( aiConcept ) );
 	}
 
 	// Don't spam Nags
@@ -1028,7 +1028,7 @@ bool CAI_LeadBehavior::Speak( AIConcept_t concept )
 		}
 	}
 	
-	if ( pExpresser->Speak( concept, GetConceptModifiers( concept ) ) )
+	if ( pExpresser->Speak( aiConcept, GetConceptModifiers( aiConcept ) ) )
 	{
 		m_flSpeakNextNagTime = gpGlobals->curtime + LEAD_NAG_TIME;
 		return true;

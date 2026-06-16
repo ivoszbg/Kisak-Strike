@@ -84,7 +84,7 @@ int CRallyPoint::DrawDebugTextOverlays()
 bool CRallyPoint::IsExclusive()
 {
 #ifndef HL2_EPISODIC // IF NOT EPISODIC
-	// This 'exclusivity' concept is new to EP2. We're only willing to
+	// This 'exclusivity' aiConcept is new to EP2. We're only willing to
 	// risk causing problems in EP1, so emulate the old behavior if 
 	// we are not EPISODIC. We must do this by setting m_sExclusivity
 	// so that ent_text will properly report the state.

@@ -8499,7 +8499,7 @@ void CCSPlayer::Radio( const char *pszRadioSound, const char *pszRadioText, bool
 
 	if ( bot_chatter_use_rr.GetBool() )
 	{
-		AIConcept_t concept( pszRadioSound );
+		AIConcept_t aiConcept( pszRadioSound );
 
 		AI_CriteriaSet botCriteria;
 		if ( IsBot() )
@@ -8514,7 +8514,7 @@ void CCSPlayer::Radio( const char *pszRadioSound, const char *pszRadioText, bool
 			}
 		}	
 
-		Speak( concept, &botCriteria, NULL, 0, &filter );
+		Speak( aiConcept, &botCriteria, NULL, 0, &filter );
 	}
 	else
 	{

@@ -18,7 +18,7 @@ class CAI_Concept : public ResponseRules::CRR_Concept
 {
 public:
 	CAI_Concept() {};
-	// construct concept from a string.
+	// construct aiConcept from a string.
 	CAI_Concept(const char *fromString) : CRR_Concept(fromString) {} ;
 
 	// get/set BS

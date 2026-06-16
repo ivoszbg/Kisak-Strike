@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -366,8 +366,8 @@ bool CCSBot::SpeakAudioResponseRules( const char *pConcept, AI_CriteriaSet *crit
 	if ( !criteria )
 		criteria = &local;
 
-	AIConcept_t concept( pConcept );
-	if ( Speak( concept, criteria, NULL, 0, &filter ) )
+	AIConcept_t aiConcept( pConcept );
+	if ( Speak( aiConcept, criteria, NULL, 0, &filter ) )
 	{
 		GetChatter()->ResetRadioSilenceDuration();
 		m_voiceEndTimestamp = gpGlobals->curtime + duration;

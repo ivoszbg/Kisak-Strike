@@ -141,7 +141,7 @@ void CNPCEventResponseSystem::FrameUpdatePreEntityThink()
 					if ( pNearestNPC->RespondedTo( pResponse, m_ActiveEvents[i].bForce, m_ActiveEvents[i].bCancelScript ) )
 					{
 						// Don't remove the response yet. Leave it around until the refire time has expired.
-						// This stops repeated firings of the same concept from spamming the NPCs.
+						// This stops repeated firings of the same aiConcept from spamming the NPCs.
 						m_ActiveEvents[i].bPreventExpiration = true;
 						m_ActiveEvents[i].flNextResponseTime = gpGlobals->curtime + NPCEVENTRESPONSE_REFIRE_TIME;
 

@@ -129,7 +129,7 @@ public:
 	bool	ValidateOwner() const;
 
 	EHANDLE	m_hOwner;				// sound's owner
-	EHANDLE	m_hTarget;				// Sounds's target - an odd concept. For a gunfire sound, the target is the entity being fired at
+	EHANDLE	m_hTarget;				// Sounds's target - an odd aiConcept. For a gunfire sound, the target is the entity being fired at
 	int		m_iVolume;				// how loud the sound is
 	float	m_flOcclusionScale;		// How loud the sound is when occluded by the world. (volume * occlusionscale)
 	int		m_iType;				// what type of sound this is

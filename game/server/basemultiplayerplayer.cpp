@@ -76,23 +76,23 @@ void CBaseMultiplayerPlayer::ModifyOrAppendCriteria( AI_CriteriaSet& criteriaSet
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-bool CBaseMultiplayerPlayer::SpeakIfAllowed( AIConcept_t concept, SpeechPriorityType priority, const char *modifiers, char *pszOutResponseChosen, size_t bufsize, IRecipientFilter *filter ) 
+bool CBaseMultiplayerPlayer::SpeakIfAllowed( AIConcept_t aiConcept, SpeechPriorityType priority, const char *modifiers, char *pszOutResponseChosen, size_t bufsize, IRecipientFilter *filter )
 { 
 	if ( !IsAlive() )
 		return false;
 
-	//if ( IsAllowedToSpeak( concept, bRespondingToPlayer ) )
-	return Speak( concept, modifiers, pszOutResponseChosen, bufsize, filter );
+	//if ( IsAllowedToSpeak( aiConcept, bRespondingToPlayer ) )
+	return Speak( aiConcept, modifiers, pszOutResponseChosen, bufsize, filter );
 }
 
 //-----------------------------------------------------------------------------
-// Purpose: Fill out given response with the appropriate one for this concept
+// Purpose: Fill out given response with the appropriate one for this aiConcept
 //-----------------------------------------------------------------------------
 void CBaseMultiplayerPlayer::SpeakConcept( AI_Response &outResponse, int iConcept )
 {
 	m_iCurrentConcept = iConcept;
-	AIConcept_t concept( g_pszMPConcepts[iConcept] );
-	FindResponse( outResponse, concept );
+	AIConcept_t aiConcept( g_pszMPConcepts[iConcept] );
+	FindResponse( outResponse, aiConcept );
 }
 
 
@@ -101,7 +101,7 @@ void CBaseMultiplayerPlayer::SpeakConcept( AI_Response &outResponse, int iConcep
 //-----------------------------------------------------------------------------
 bool CBaseMultiplayerPlayer::SpeakConceptIfAllowed( int iConcept, const char *modifiers, char *pszOutResponseChosen, size_t bufsize, IRecipientFilter *filter )
 {
-	// Save the current concept.
+	// Save the current aiConcept.
 	m_iCurrentConcept = iConcept;
 	return SpeakIfAllowed( g_pszMPConcepts[iConcept], SPEECH_PRIORITY_NORMAL, modifiers, pszOutResponseChosen, bufsize, filter );
 }

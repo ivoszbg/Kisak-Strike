@@ -92,7 +92,7 @@ struct AIMoveTrace_t
 											// 3D distance to the obstruction
 	Vector 			vJumpVelocity;			// FIXME: Remove this; it's bogus
 											// It's only returned by JumpMoveLimit
-											// which seems to be a bogus concept to begin with
+											// which seems to be a bogus aiConcept to begin with
 	float			flStepUpDistance;
 };
 
