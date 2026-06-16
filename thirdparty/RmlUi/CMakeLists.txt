@@ -2,7 +2,7 @@
 # Build script for RmlUi ===========
 #===================================
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.5...3.31)
 
 #Downgrade ABI for kisakstrike
 if(UNIX AND NOT APPLE)
