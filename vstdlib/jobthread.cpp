@@ -548,13 +548,9 @@ int CThreadPool::SuspendExecution()
 
 		// Because worker must signal before suspending, we could reach
 		// here with the thread not actually suspended
-		for ( i = 0; i < m_Threads.Count(); i++ )
-		{
-			while ( !m_Threads[i]->IsSuspended() )
-			{
-				ThreadSleep();
-			}   	
-		}
+		// lwss: yield once instead of polling IsSuspended() — Wait(0) can
+		// deadlock against the worker's Suspend() in glibc 2.31+ condvars.
+		ThreadSleep();
 	}
 
 	return m_nSuspend++;
