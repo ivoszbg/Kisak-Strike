@@ -30,7 +30,14 @@ PLATFORM_INTERFACE int64 GetHardwareClockReliably();
 #include <x86intrin.h>
 #endif
 
-#if (defined(_LINUX) || defined( OSX )) && !defined(__e2k__)
+#if defined(__aarch64__) || defined(__arm__)
+inline unsigned long long GetTimebaseRegister( void )
+{
+    unsigned long long val;
+    __asm__ __volatile__ ( "mrs %0, cntvct_el0" : "=r" (val) );
+    return val;
+}
+#elif (defined(_LINUX) || defined( OSX )) && !defined(__e2k__)
 inline unsigned long long GetTimebaseRegister( void )
 {
 #ifdef PLATFORM_64BITS

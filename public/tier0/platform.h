@@ -9,7 +9,7 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
-#if defined(__x86_64__) || defined(_WIN64) || defined(__e2k__)
+#if defined(__x86_64__) || defined(_WIN64) || defined(__e2k__) || defined(__aarch64__)
 #define PLATFORM_64BITS 1
 #endif
 
@@ -1158,7 +1158,7 @@ typedef void * HINSTANCE;
 		#endif
 	#elif defined( OSX )
 		#define DebuggerBreak()  if ( Plat_IsInDebugSession() ) asm( "int3" ); else { raise(SIGTRAP); }
-	#elif ( defined( PLATFORM_CYGWIN ) || defined( PLATFORM_POSIX ) ) && !defined( __e2k__ )
+	#elif ( defined( PLATFORM_CYGWIN ) || defined( PLATFORM_POSIX ) ) && !defined( __e2k__ ) && !defined(__aarch64__) && !defined(__arm__)
 		#define DebuggerBreak()		__asm__( "int $0x3;")
 	#else
 		#define DebuggerBreak()	raise(SIGTRAP)
@@ -1390,7 +1390,7 @@ typedef int socklen_t;
 // Works for PS3 
 	inline void SetupFPUControlWord()
 	{
-#if defined ( _PS3 ) || defined ( __e2k__ )
+#if defined ( _PS3 ) || defined ( __e2k__ ) || defined(__aarch64__) || defined(__arm__)
 // TODO: PS3 compiler spits out the following errors:
 // C:/tmp/ccIN0aaa.s: Assembler messages:
 // C:/tmp/ccIN0aaa.s(80): Error: Unrecognized opcode: `fnstcw'
@@ -1860,6 +1860,10 @@ inline uint64 Plat_Rdtsc()
 	return ( ( ( uint64 )hi ) << 32 ) | lo;
 #elif defined( __e2k__ )
 	return ( uint64 )__rdtsc();
+#elif defined( __aarch64__ )
+	uint64 val;
+	__asm__ __volatile__ ( "mrs %0, cntvct_el0" : "=r" (val) );
+	return val;
 #else
 #error
 #endif

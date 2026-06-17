@@ -45,7 +45,7 @@ struct CpuIdResult_t
 
 static bool cpuid( unsigned long function, CpuIdResult_t &out )
 {
-#if defined( _X360 ) || defined( _PS3 ) || defined( __e2k__ )
+#if defined( _X360 ) || defined( _PS3 ) || defined( __e2k__ ) || defined(__aarch64__) || defined(__arm__)
 	return false;
 #elif defined(GNUC)
 	unsigned long out_eax,out_ebx,out_ecx,out_edx;
@@ -124,7 +124,7 @@ static bool cpuid( unsigned long function, CpuIdResult_t &out )
 
 static bool cpuidex( unsigned long function, unsigned long subfunction, CpuIdResult_t &out )
 {
-#if defined( _X360 ) || defined( _PS3 ) || defined( __e2k__ )
+#if defined( _X360 ) || defined( _PS3 ) || defined( __e2k__ ) || defined(__aarch64__) || defined(__arm__)
 	return false;
 #elif defined(GNUC)
 	unsigned long out_eax, out_ebx, out_ecx, out_edx;
@@ -270,6 +270,8 @@ static bool CheckMMXTechnology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return false;
 #else
 	return ( cpuid( 1 ).edx & 0x800000 ) != 0;	// bit 23 of EDX
 #endif
@@ -285,6 +287,8 @@ static bool CheckSSETechnology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return true; // NEON provides equivalent SIMD
 #else
 	if ( IsWin98OrOlder() )
 	{
@@ -305,6 +309,8 @@ static bool CheckSSE2Technology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return true; // NEON provides equivalent SIMD
 #else
 	return ( cpuid( 1 ).edx & 0x04000000 ) != 0;	// bit 26 of EDX
 #endif
@@ -320,6 +326,8 @@ bool CheckSSE3Technology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return true; // NEON provides equivalent SIMD
 #else
 	return ( cpuid( 1 ).ecx & 0x00000001 ) != 0;	// bit 1 of ECX
 #endif
@@ -335,6 +343,8 @@ bool CheckSSSE3Technology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return true; // NEON provides equivalent SIMD
 #else
 	// SSSE 3 is implemented by both Intel and AMD
 	// detection is done the same way for both vendors
@@ -352,6 +362,8 @@ bool CheckSSE41Technology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return true; // NEON provides equivalent SIMD
 #else
 	// SSE 4.1 is implemented by both Intel and AMD
 	// detection is done the same way for both vendors
@@ -370,6 +382,8 @@ bool CheckSSE42Technology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return true; // NEON provides equivalent SIMD
 #else
 	// SSE4.2 is an Intel-only feature
 
@@ -391,6 +405,8 @@ bool CheckAVXTechnology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return false; // SVE available but not equivalent in practice
 #else
 	return ( cpuid( 1 ).ecx & ( 1 << 28 ) ) != 0;	// bit 28 of ECX
 #endif
@@ -406,6 +422,8 @@ bool CheckSSE4aTechnology(void)
 	#else
 		return false;
 	#endif
+#elif defined( __aarch64__ )
+	return false; // AMD-specific
 #else
 	// SSE 4a is an AMD-only feature
 
@@ -950,6 +968,24 @@ const CPUInformation& GetCPUInformation()
 	pi.m_szProcessorID = ( tchar* )GetProcessorVendorId(); // MCST
 	pi.m_szProcessorBrand = ( tchar* )GetProcessorBrand(); // e.g. "elbrus-8c"
 	pi.m_bHT = HTSupported();
+#elif defined(__aarch64__)
+	// Determine Processor Features:
+	pi.m_bRDTSC = 0; // no RDTSC on aarch64
+	pi.m_bCMOV = 0;
+	pi.m_bFCMOV = 0;
+	pi.m_bMMX = CheckMMXTechnology();
+	pi.m_bSSE = CheckSSETechnology();
+	pi.m_bSSE2 = CheckSSE2Technology();
+	pi.m_bSSE3 = CheckSSE3Technology();
+	pi.m_bSSSE3 = CheckSSSE3Technology();
+	pi.m_bSSE4a = CheckSSE4aTechnology();
+	pi.m_bSSE41 = CheckSSE41Technology();
+	pi.m_bSSE42 = CheckSSE42Technology();
+	pi.m_b3DNow = Check3DNowTechnology();
+	pi.m_bAVX	= CheckAVXTechnology();
+	pi.m_szProcessorID = ( tchar* )GetProcessorVendorId();
+	pi.m_szProcessorBrand = ( tchar* )GetProcessorBrand();
+	pi.m_bHT = ( pi.m_nPhysicalProcessors < pi.m_nLogicalProcessors );
 #else // x86/x86-64
 	CpuIdResult_t cpuid0 = cpuid( 0 );
 	if ( cpuid0.eax >= 1 )
