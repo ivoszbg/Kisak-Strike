@@ -214,6 +214,12 @@
   #define __RADLITTLEENDIAN__
 #endif
 
+#if defined(__aarch64__)
+  #define __RADAARCH64__ 7
+  #define __RADDETECTEDPROC__ __RADAARCH64__
+  #define __RADLITTLEENDIAN__
+#endif
+
 #if !defined(__RADDETECTEDPROC__)
   #error "radtypes.h did not detect your processor type."
 #endif
