@@ -285,12 +285,27 @@ static bool CheckOpenGLExtension_internal(const char *libname, const char *ext, 
 #else
 		if (!ptr)
 		{
-			static CDynamicFunctionOpenGL< true, Display *( APIENTRY *)( ), Display* > glXGetCurrentDisplay( NULL, "glXGetCurrentDisplay");
-			static CDynamicFunctionOpenGL< true, const char *( APIENTRY *)( Display*, int ), const char * > glXQueryExtensionsString( NULL, "glXQueryExtensionsString");
-			if (glXQueryExtensionsString && glXGetCurrentDisplay) 
+			// Only try GLX fallback for GLX extensions, and only if we have a real GLX context.
+			// glXGetCurrentContext returning NULL means we're on EGL (Wayland/etc), not GLX.
+			if (V_strncmp(ext, "GLX_", 4) == 0)
 			{
-				extensions = glXQueryExtensionsString(glXGetCurrentDisplay(), 0);
-				ptr = strstr(extensions, ext);
+				static CDynamicFunctionOpenGL< true, Display *( APIENTRY *)( ), Display* > glXGetCurrentDisplay( NULL, "glXGetCurrentDisplay");
+				static CDynamicFunctionOpenGL< true, GLXContext ( APIENTRY *)( ), GLXContext > glXGetCurrentContext( NULL, "glXGetCurrentContext");
+				static CDynamicFunctionOpenGL< true, const char *( APIENTRY *)( Display*, int ), const char * > glXQueryExtensionsString( NULL, "glXQueryExtensionsString");
+				if (glXQueryExtensionsString && glXGetCurrentDisplay && glXGetCurrentContext)
+				{
+					Display *dpy = glXGetCurrentDisplay();
+					GLXContext ctx = glXGetCurrentContext();
+					if (dpy && ctx)
+					{
+						extensions = glXQueryExtensionsString(dpy, 0);
+						// Validate the returned pointer: on x86_64 Linux, valid user-space
+						// pointers are below the kernel/user boundary (0x800000000000).
+						// GLX can return garbage on non-GLX systems like Wayland.
+						if (extensions && (size_t)extensions < 0x800000000000ULL)
+							ptr = strstr(extensions, ext);
+					}
+				}
 			}
 
 			if (!ptr) 
