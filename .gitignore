@@ -34,7 +34,6 @@ cmake-dev-test/*
 cmake-build-*/*
 rocketui/cmake-build-*/*
 scaleformui/cmake-build-*/*
-vphysics_bullet/cmake-build-*/*
 
 #Ignore rebuilt static libs
 *.a
@@ -65,14 +64,8 @@ engine_ds/generated_proto/*
 gcsdk/generated_proto/*
 !gcsdk/generated_proto/placeholder.txt
 
-lib/common/linux64/st*
-lib/public/linux64/st*
+lib/common/linux64/stG3LqP3
 
-#lwss stashed
+
+#stashed
 hammer_qt/*
-hammer_launcher_qt/*
-public/vphysics_interfaceV32.h
-public/vphysics_bullet/*
-vphysics_bullet/*
-thirdparty/bullet3/*
-/hammer_launcher_qt/
