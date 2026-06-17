@@ -3006,7 +3006,7 @@ void CHLClient::UncacheAllMaterials()
 //-----------------------------------------------------------------------------
 void CHLClient::PrecacheMovie( const char *pMovieName )
 {
-	if ( m_CachedMovies.Find( pMovieName ) != UTL_INVAL_SYMBOL )
+	if ( m_CachedMovies.Find( pMovieName ).IsValid() )
 	{
 		// already precached
 		return;

@@ -3258,7 +3258,7 @@ int CBaseFileSystem::GetSearchPathID( char *pPath, int nMaxLen )
 	for ( int i = 0 ; i < m_SearchPaths.Count(); i++ )
 	{
 		CUtlSymbol pathID = m_SearchPaths[i].GetPathID();
-		if ( pathID != UTL_INVAL_SYMBOL && list.Find( pathID ) == -1 )
+		if ( pathID.IsValid() && list.Find( pathID ) == -1 )
 		{
 			list.AddToTail( pathID );
 			V_strncat( pPath, m_SearchPaths[i].GetPathIDString(), nMaxLen );

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -32,7 +32,7 @@ void EngineBitBufErrorHandler( BitBufErrorType errorType, const char *pDebugName
 	CUtlSymbol sym = g_ErrorNames[ errorType ].Find( pDebugName );
 	g_ErrorNamesLock.UnlockRead();
 
-	if ( UTL_INVAL_SYMBOL == sym )
+	if ( !sym.IsValid() )
 	{
 		g_ErrorNamesLock.LockForWrite();
 		g_ErrorNames[ errorType ].AddString( pDebugName );
