@@ -108,6 +108,17 @@ inline ScriptFunctionBindingStorageType_t ScriptConvertFreeFuncPtrToVoid( FUNCPT
 		if ( !convert.fn8.iToc )
 			return convert.fn8.stype;
 		
+		// On aarch64 (Itanium C++ ABI), member function pointers are 16 bytes.
+		// If iToc is non-zero, this is either a virtual function or one that needs
+		// a this adjustment. Store the full member function pointer on the heap
+		// and tag with bit 0 to distinguish from a plain function pointer.
+		// Function pointers on aarch64 are always 4-byte aligned, so bit 0 is safe.
+		if ( sizeof( FUNCPTR_TYPE ) == sizeof( void * ) * 2 )
+		{
+			FUNCPTR_TYPE *pAlloc = new FUNCPTR_TYPE( pFunc );
+			return (ScriptFunctionBindingStorageType_t)( (uintp)pAlloc | 1 );
+		}
+		
 		Assert( 0 );
 		DebuggerBreak();
 		return 0;
@@ -136,6 +147,11 @@ inline FUNCPTR_TYPE ScriptConvertFreeFuncPtrFromVoid( ScriptFunctionBindingStora
 		convert.stype = p;
 		return convert.pFunc;
 	}
+	else if ( sizeof( FUNCPTR_TYPE ) == sizeof( void * ) * 2 && ( (uintp)p & 1 ) )
+	{
+		// Tagged pointer: dereference to get full 16-byte member function pointer
+		return *(FUNCPTR_TYPE *)( (uintp)p & ~(uintp)1 );
+	}
 	else
 	{
 		union FuncPtrConvertMI
@@ -149,7 +165,6 @@ inline FUNCPTR_TYPE ScriptConvertFreeFuncPtrFromVoid( ScriptFunctionBindingStora
 		};
 
 		FuncPtrConvertMI convert;
-		convert.pFunc = 0;
 		convert.fn8.stype = p;
 		convert.fn8.iToc = 0;
 		return convert.pFunc;

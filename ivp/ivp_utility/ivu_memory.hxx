@@ -10,7 +10,7 @@
 #include <cstdint> //lwss -x64 fixes
 
 //lwss - x64 changes
-#ifdef __x86_64__
+#if defined(__x86_64__) || defined(__aarch64__) || defined(__e2k__)
 #define IVU_MEM_ALIGN 0x50 // grabbed from vphysics retail
 #define IVU_MEM_MASK 0xffffffffffffffe0; //^^
 #define IVU_MEMORY_BLOCK_SIZE 0x7fe0	// size of block loaded by

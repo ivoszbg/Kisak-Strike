@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve LLC, All rights reserved. ============
+//========= Copyright ï¿½ 1996-2008, Valve LLC, All rights reserved. ============
 //
 // Purpose:
 //
@@ -74,7 +74,7 @@ typedef unsigned long long uint64;
 typedef long int lint64;
 typedef unsigned long int ulint64;
 
-#ifdef X64BITS
+#if defined(X64BITS) || defined(PLATFORM_64BITS) || defined(__aarch64__)
 typedef long long intp;
 typedef unsigned long long uintp;
 #else

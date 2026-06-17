@@ -29,7 +29,7 @@
         #endif
     #else
 //lwss -x64 changes
-        #ifdef __x86_64__
+        #if defined(__x86_64__) || defined(__aarch64__) || defined(__e2k__)
             #define IVP_VECFPU_SIZE 4 // taken from vphysics retail
             //#define IVP_VECFPU_LD 0 //unused
             #define IVP_VECFPU_MASK 0xfffffffc // taken from vphysics retail
