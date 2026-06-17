@@ -20,7 +20,12 @@ if(NOT CMAKE_BUILD_TYPE)
 endif(NOT CMAKE_BUILD_TYPE)
 
 #-Werror=return-type - Set these warnings to ERRORS because they can ruin your stack/day
-set(LINUX_FLAGS_COMMON " -ffast-math -march=native -Wno-invalid-offsetof -Wno-ignored-attributes -Wno-enum-compare -Werror=return-type ")
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)")
+	set(_ARCH_FLAG "-march=armv8-a")
+else()
+	set(_ARCH_FLAG "-march=native")
+endif()
+set(LINUX_FLAGS_COMMON " -ffast-math ${_ARCH_FLAG} -Wno-invalid-offsetof -Wno-ignored-attributes -Wno-enum-compare -Werror=return-type ")
 set(LINUX_DEBUG_FLAGS " -ggdb -g3 -fno-eliminate-unused-debug-symbols ")
 
 #$Configuration "Debug"
@@ -89,6 +94,9 @@ endif()
 if(OSX64)
     add_definitions(-DPLATFORM_64BITS)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -arch x86_64")
+endif()
+if(LINUX64)
+    add_definitions(-DPLATFORM_64BITS)
 endif()
 
 if(NOT IS_LIB_PROJECT)

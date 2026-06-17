@@ -9,7 +9,7 @@ elseif(UNIX AND NOT APPLE) #LINUX
     set(GL "1")
     set(_DLL_EXT "_client.so")
     if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-        add_definitions(-DLINUX64)
+        add_definitions(-DLINUX64 -DPLATFORM_64BITS)
         set(LINUX64 "1")
     elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
         add_definitions(-DLINUX32)
