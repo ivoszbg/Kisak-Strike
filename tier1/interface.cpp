@@ -468,6 +468,23 @@ CSysModule *Sys_LoadModule( const char *pModuleName )
 #endif // _PS3
 	}
 
+#if defined(LINUX64)
+	if ( !hDLL && Q_IsAbsolutePath( pModuleName ) )
+	{
+		// For absolute paths from filesystem search paths (e.g. .../csgo/bin/module.so),
+		// try .../bin/linux64/module.so on Linux64 before falling through.
+		const char *pBin = strstr( pModuleName, "/bin/" );
+		if ( pBin )
+		{
+			char szLinux64Module[1024];
+			Q_strncpy( szLinux64Module, pModuleName, pBin - pModuleName + 6 );
+			Q_strncat( szLinux64Module, "linux64/", sizeof(szLinux64Module) );
+			Q_strncat( szLinux64Module, pBin + 5, sizeof(szLinux64Module) );
+			hDLL = Sys_LoadLibrary( szLinux64Module );
+		}
+	}
+#endif
+
 	if ( !hDLL )
 	{
 		// full path failed, let LoadLibrary() try to search the PATH now
