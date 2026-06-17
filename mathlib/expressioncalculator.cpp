@@ -649,13 +649,13 @@ inrange(x,a,b) : if x is between a and b, returns 1 else returns 0
 clamp(x,a,b)   : see bound() above
 
 ramp(value,a,b)        : returns 0 -> 1 as value goes from a to b
-lerp(factor,a,b)       : returns a -> b as value goes from 0 to 1
+expr_lerp(factor,a,b)       : returns a -> b as value goes from 0 to 1
 
 cramp(value,a,b)        : clamp(ramp(value,a,b),0,1)
-clerp(factor,a,b)       : clamp(lerp(factor,a,b),a,b)
+clerp(factor,a,b)       : clamp(expr_lerp(factor,a,b),a,b)
 
 elerp(x,a,b)         : ramp( 3*x*x - 2*x*x*x, a, b)
-//elerp(factor,a,b)    : lerp(lerp(sind(clerp(factor,-90,90)),0.5,1.0),a,b)
+//elerp(factor,a,b)    : expr_lerp(expr_lerp(sind(clerp(factor,-90,90)),0.5,1.0),a,b)
 
 noise(a,b,c) : { solid noise pattern (improved perlin noise) indexed with three numbers }
 */

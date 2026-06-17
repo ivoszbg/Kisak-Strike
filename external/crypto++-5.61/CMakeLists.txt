@@ -23,7 +23,7 @@ endif()
 if(UNIX AND NOT APPLE)
 	#Downgrade ABI for kisakstrike
 	message(STATUS "Downgrading CXX11 ABI for kisakstrike!")
-	if(CMAKE_SYSTEM_PROCESSOR STREQUAL "e2k")
+	if(CMAKE_SYSTEM_PROCESSOR STREQUAL "e2k" OR CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm)")
 		# O3 on mcst-lcc approximately equal to O2 at gcc X86/ARM
 		add_definitions(-D_GLIBCXX_USE_CXX11_ABI=0 -O3 -march=native -fpermissive -fpic -Wno-narrowing)
 		# -mstackrealign option is X86 specific and not supported by mcst-lcc
