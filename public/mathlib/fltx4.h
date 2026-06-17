@@ -13,7 +13,7 @@
 #define USE_STDC_FOR_SIMD 0
 #endif
 
-#if (!defined(PLATFORM_PPC) && (USE_STDC_FOR_SIMD == 0))
+#if (!defined(PLATFORM_PPC) && !defined(__aarch64__) && !defined(__arm__) && (USE_STDC_FOR_SIMD == 0))
 #define _SSE1 1
 #endif
 
@@ -94,6 +94,15 @@ typedef __vector4 fltx4;
 typedef __vector4 i32x4; // a VMX register; just a way of making it explicit that we're doing integer ops.
 typedef __vector4 u32x4; // a VMX register; just a way of making it explicit that we're doing unsigned integer ops.
 typedef fltx4 bi32x4;
+#elif defined(__aarch64__) || defined(__arm__)
+
+#include "mathlib/sse2neon.h"
+typedef __m128 fltx4;
+typedef __m128 i32x4;
+typedef __m128 u32x4;
+typedef __m128i shortx8;
+typedef fltx4 bi32x4;
+
 #else
 
 typedef __m128 fltx4;

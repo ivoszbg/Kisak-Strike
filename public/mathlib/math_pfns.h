@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -76,7 +76,11 @@ enum MatrixAxisType_t
 #if !(defined( PLATFORM_PPC ) || defined(SPU))
 // If we are not PPC based or SPU based, then assumes it is SSE2. We should make this code cleaner.
 
+#if defined(__aarch64__) || defined(__arm__)
+#include "mathlib/sse2neon.h"
+#else
 #include <xmmintrin.h>
+#endif
 
 
 
@@ -114,7 +118,6 @@ inline float FastRecip(float x) {return 1.0f / x;}
 // Simple SSE rsqrt.  Usually accurate to around 6 (relative) decimal places 
 // or so, so ok for closed transforms.  (ie, computing lighting normals)
 inline float FastSqrtEst(float x) { return FastRSqrtFast(x) * x; }
-
 
 #else // !defined( PLATFORM_PPC ) && !defined(_SPU)
 

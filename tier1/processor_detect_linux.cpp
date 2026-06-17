@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: linux dependant ASM code for CPU capability detection
 //
@@ -19,7 +19,9 @@
 #ifndef __e2k__ // e2k CPU don't have CPUID
 static void cpuid(uint32 function, uint32& out_eax, uint32& out_ebx, uint32& out_ecx, uint32& out_edx)
 {
-#if defined(PLATFORM_64BITS)
+#if defined(__aarch64__) || defined(__arm__)
+	out_eax = out_ebx = out_ecx = out_edx = 0;
+#elif defined(PLATFORM_64BITS)
 	asm("mov %%rbx, %%rsi\n\t"
 		"cpuid\n\t"
 		"xchg %%rsi, %%rbx"
