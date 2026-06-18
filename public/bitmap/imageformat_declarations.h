@@ -1,4 +1,4 @@
-//========== Copyright © Valve Corporation, All rights reserved. ========
+//========== Copyright ï¿½ Valve Corporation, All rights reserved. ========
 
 #ifndef IMAGEFORMAT_DECLARATIONS_HDR
 #define IMAGEFORMAT_DECLARATIONS_HDR
@@ -117,7 +117,8 @@ enum ImageFormat
 
 
 
-#if defined( DX_TO_GL_ABSTRACTION ) || defined( _PS3 )
+#if !defined( _D3DFORMAT_DEFINED ) && ( defined( DX_TO_GL_ABSTRACTION ) || defined( _PS3 ) || defined( USE_DXVK ) )
+#define _D3DFORMAT_DEFINED
 typedef enum _D3DFORMAT
 	{
 		D3DFMT_INDEX16,

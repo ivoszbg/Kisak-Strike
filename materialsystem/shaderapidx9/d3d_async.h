@@ -34,6 +34,9 @@
 #ifdef DX_TO_GL_ABSTRACTION
 	#define NO_STEREO_D3D9 1
 #endif
+#if defined( USE_DXVK )
+	#define NO_STEREO_D3D9 1
+#endif
 	#include "hl2stereo.h"
 #endif
 
@@ -750,7 +753,7 @@ public:
 			DO_D3D( SetRenderState( state, val ) );
 	}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE void SetRenderStateInline( D3DRENDERSTATETYPE state, DWORD val )
 	{
 		//		Assert( state >= 0 && state < MAX_NUM_RENDERSTATES );
@@ -778,7 +781,7 @@ public:
 			DO_D3D( SetScissorRect( pScissorRect ) );
 	}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE void SetMaxUsedVertexShaderConstantsHint( uint nMaxReg )
 	{
 		if (ASyncMode())
@@ -940,7 +943,7 @@ public:
 				StretchRect( pSourceSurface, pSourceRect, pDestSurface, pDestRect, Filter );
 	}
 
-#ifndef DX_TO_GL_ABSTRACTION
+#if !defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	NvAPI_Status StretchRectEx_NvAPI( IDirect3DResource9 *pSourceResource,
 									  CONST RECT * pSourceRect,
 									  IDirect3DResource9 * pDestResource,
@@ -1161,7 +1164,7 @@ public:
 		}
 	}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE void UnlockActualSize( IDirect3DVertexBuffer9* vb, uint nActualSize )
 	{
 		// needed for d3d on pc only
@@ -1214,7 +1217,7 @@ public:
 		}
 	}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE void UnlockActualSize( IDirect3DIndexBuffer9* ib, uint nActualSize )
 	{
 		// needed for d3d on pc only
@@ -1302,7 +1305,7 @@ public:
 			DO_D3D( SetSamplerState( stage, state, val) );
 	}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE void SetSamplerStates( DWORD Sampler, DWORD AddressU, DWORD AddressV, DWORD AddressW, DWORD MinFilter, DWORD MagFilter, DWORD MipFilter )
 	{
 		RECORD_SAMPLER_STATES( Sampler, AddressU, AddressV, AddressW, MinFilter, MagFilter, MipFilter );
@@ -1372,23 +1375,23 @@ public:
 		)
 	{
 		Synchronize();
-		#ifdef DX_TO_GL_ABSTRACTION
+	#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			return m_pD3DDevice->CreateVertexShader( pFunction, ppShader, pShaderName, debugLabel );
-		#else
+	#else
 			return m_pD3DDevice->CreateVertexShader( pFunction, ppShader );
-		#endif
+	#endif
 	}
 
 	HRESULT CreatePixelShader(
 		CONST DWORD * pFunction,
 		IDirect3DPixelShader9** ppShader,
-	    const char *pShaderName,
+		const char *pShaderName,
 		char *debugLabel = NULL,
 		const uint32 *pCentroidMask = NULL
 		)
 	{
 		Synchronize();
-		#ifdef DX_TO_GL_ABSTRACTION
+	#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			return m_pD3DDevice->CreatePixelShader( pFunction, ppShader, pShaderName, debugLabel, pCentroidMask );
 		#else
 			return m_pD3DDevice->CreatePixelShader( pFunction, ppShader );
@@ -1564,7 +1567,7 @@ public:
 			DO_D3D( SetVertexShader( pShader ) );
 	}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE HRESULT LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps )
 	{
 		Assert ( !ASyncMode() );
@@ -1671,7 +1674,7 @@ public:
 	}
 #endif // _PS3
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	FORCEINLINE void AcquireThreadOwnership( void )
 	{
 		if (ASyncMode())

@@ -3861,6 +3861,7 @@ void CMeshDX8::DrawModulated( const Vector4D &diffuseModulation, int nFirstIndex
 
 void CMeshDX8::Draw( int nFirstIndex, int nIndexCount )
 {
+	Warning( "DX_TRACE: CMeshDX8::Draw(%d,%d)\n", nFirstIndex, nIndexCount );
 	if ( !ShaderUtil()->OnDrawMesh( this, nFirstIndex, nIndexCount ) )
 	{
 		MarkAsDrawn();
@@ -4018,6 +4019,7 @@ void CMeshDX8::DrawPrims( const unsigned char *pInstanceCommandBuffer )
 			VPROF( "Dx9Device()->DrawIndexedPrimitive" );
 			VPROF_INCREMENT_COUNTER( "DrawIndexedPrimitive", 1 );
 			VPROF_INCREMENT_COUNTER( "numPrimitives", numPrimitives );
+			Warning( "DX_TRACE: DrawIndexedPrimitive mode=%d prims=%d\n", m_Mode, numPrimitives );
 
 			Dx9Device()->DrawIndexedPrimitive( m_Mode, m_FirstIndex,
 											   s_FirstVertex, s_NumVertices, pPrim->m_FirstIndex, numPrimitives );
@@ -4066,8 +4068,7 @@ void CMeshDX8::RenderPass( const unsigned char *pInstanceCommandBuffer )
 
 		if ( ( m_Type == MATERIAL_POINTS ) || ( m_Type == MATERIAL_INSTANCED_QUADS ) )
 		{
-			// (For point/instanced-quad lists, we don't actually fill in indices, but we treat it as
-			// though there are indices for the list up until here).
+			Warning( "DX_TRACE: DrawPrimitive mode=%d\n", m_Mode );
 			Dx9Device()->DrawPrimitive( m_Mode, s_FirstVertex, pPrim->m_NumIndices );
 		}
 		else if ( m_Type == MATERIAL_SUBD_QUADS_EXTRA || m_Type == MATERIAL_SUBD_QUADS_REG )

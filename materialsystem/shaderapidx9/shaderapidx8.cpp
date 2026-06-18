@@ -3150,6 +3150,7 @@ bool CShaderAPIDx8::OnDeviceInit()
 #endif
 	}
 
+	Warning( "DX_TRACE: DoSwapBuffers BeginScene\n" );
 	Dx9Device()->BeginScene();
 
 	return true;
@@ -3472,7 +3473,7 @@ inline void CShaderAPIDx8::SetRenderState( D3DRENDERSTATETYPE state, DWORD val )
 	Assert( state >= 0 && ( int )state < MAX_NUM_RENDERSTATES );
 	if ( m_DynamicState.m_RenderState[state] != val )
 	{
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined(DX_TO_GL_ABSTRACTION) && !defined(USE_DXVK)
 		Dx9Device()->SetRenderStateInline( state, val );
 #else
 		Dx9Device()->SetRenderState( state, val );
@@ -3481,7 +3482,7 @@ inline void CShaderAPIDx8::SetRenderState( D3DRENDERSTATETYPE state, DWORD val )
 	}
 }
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined(DX_TO_GL_ABSTRACTION) && !defined(USE_DXVK)
 // Purposely always writing the new state (even if it's not changed), in case SetRenderStateConstInline() compiles away to nothing (it sometimes does)
 #define SetRenderStateConstMacro(t, state, val ) do { Assert( state >= 0 && ( int )state < MAX_NUM_RENDERSTATES ); if ( t->m_DynamicState.m_RenderState[state] != (DWORD)val ) { Dx9Device()->SetRenderStateConstInline( state, val ); } t->m_DynamicState.m_RenderState[state] = val; } while(0)
 #else
@@ -10182,7 +10183,7 @@ void CShaderAPIDx8::SetTextureState( Sampler_t sampler, TextureBindFlags_t nBind
 	D3DTEXTUREADDRESS vTexWrap = D3DTEXTUREADDRESS(tex.m_VTexWrap);
 	D3DTEXTUREADDRESS wTexWrap = D3DTEXTUREADDRESS(tex.m_WTexWrap);
 		
-#if DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	if ( ( samplerState.m_MinFilter != minFilter ) || ( samplerState.m_MagFilter != magFilter ) || ( samplerState.m_MipFilter != mipFilter ) ||
 		 ( samplerState.m_UTexWrap != uTexWrap ) || ( samplerState.m_VTexWrap != vTexWrap ) || ( samplerState.m_WTexWrap != wTexWrap ) )
 	{
@@ -13873,7 +13874,7 @@ bool CShaderAPIDx8::SetSkinningMatrices( const MeshInstanceData_t &instance )
 {
 	if ( ( m_DynamicState.m_NumBones == 0 ) && !IsRenderingInstances() )
 	{
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 		Dx9Device()->SetMaxUsedVertexShaderConstantsHint( VERTEX_SHADER_BONE_TRANSFORM( 0 ) + 3 );
 #endif
 		return false;
@@ -13912,7 +13913,7 @@ bool CShaderAPIDx8::SetSkinningMatrices( const MeshInstanceData_t &instance )
 			nMaxVertexConstantIndex = MAX( nMaxVertexConstantIndex, nIndex + 3 );
 		}
 	}
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	Dx9Device()->SetMaxUsedVertexShaderConstantsHint( nMaxVertexConstantIndex );
 #endif
 
@@ -14458,10 +14459,12 @@ void CShaderAPIDx8::FlushHardware( )
 {
 	LOCK_SHADERAPI();
 
+	Warning( "DX_TRACE: FlushHardware EndScene\n" );
 	Dx9Device()->EndScene();
 
 	DiscardVertexBuffers();
 
+	Warning( "DX_TRACE: FlushHardware BeginScene\n" );
 	Dx9Device()->BeginScene();
 	
 	ForceHardwareSync();
@@ -14482,10 +14485,14 @@ void CShaderAPIDx8::HandleDeviceLost()
 	LOCK_SHADERAPI();
 
 	if ( !IsActive() )
+	{
+		Warning( "DX_TRACE: HandleDeviceLost not active\n" );
 		return;
+	}
 
 	if ( !IsDeactivated() )
 	{
+		Warning( "DX_TRACE: HandleDeviceLost EndScene\n" );
 		Dx9Device()->EndScene();
 	}
 
@@ -14493,6 +14500,7 @@ void CShaderAPIDx8::HandleDeviceLost()
 
 	if ( !IsDeactivated() )
 	{
+		Warning( "DX_TRACE: HandleDeviceLost BeginScene\n" );
 		Dx9Device()->BeginScene();
 	}
 }
@@ -14619,10 +14627,18 @@ void CShaderAPIDx8::ClearBuffers( bool bClearColor, bool bClearDepth, bool bClea
 {
 	LOCK_SHADERAPI();
 	if ( ShaderUtil()->GetConfig().m_bSuppressRendering )
+	{
+		Warning( "DX_TRACE: ClearBuffers suppressed\n" );
 		return;
+	}
 
 	if ( IsDeactivated() )
+	{
+		Warning( "DX_TRACE: ClearBuffers deactivated\n" );
 		return;
+	}
+
+	Warning( "DX_TRACE: ClearBuffers clr=%d dep=%d stn=%d\n", bClearColor, bClearDepth, bClearStencil );
 
 	// State changed... need to flush the dynamic buffer
 	CallCommitFuncs( COMMIT_PER_DRAW, true );
@@ -17415,7 +17431,7 @@ void CShaderAPIDx8::AcquireThreadOwnership()
 {
 	SetCurrentThreadAsOwner();
 
-#if defined( _X360 ) || defined( DX_TO_GL_ABSTRACTION )
+#if defined( _X360 ) || ( defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK ) )
 	Dx9Device()->AcquireThreadOwnership();
 #endif
 }
@@ -17426,7 +17442,7 @@ void CShaderAPIDx8::ReleaseThreadOwnership()
 {
 	RemoveThreadOwner();
 
-#if defined( _X360 ) || defined( DX_TO_GL_ABSTRACTION )
+#if defined( _X360 ) || ( defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK ) )
 	Dx9Device()->ReleaseThreadOwnership();
 #endif
 }
@@ -17502,6 +17518,7 @@ bool CShaderAPIDx8::SetRenderTargetInternalXbox( ShaderAPITextureHandle_t hRende
 
 void CShaderAPIDx8::OnPresent( void )
 {
+	Warning( "DX_TRACE: OnPresent\n" );
 	CallCommitFuncs( COMMIT_PER_DRAW );
 }
 

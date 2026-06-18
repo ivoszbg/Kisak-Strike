@@ -1,15 +1,65 @@
 #ifndef RENDERMECHANISM_H
 #define RENDERMECHANISM_H
 
-#if defined(DX_TO_GL_ABSTRACTION)
+#include "tier0/basetypes.h"
+#include "tier0/platform.h"
+
+#if defined(USE_DXVK)
+
+#include <d3d9.h>
+#include <d3dx9.h>
+
+typedef void* VD3DHWND;
+typedef void* VD3DHANDLE;
+
+typedef void* PseudoGLContextPtr;
+struct GLMVertexBuffer {};
+struct GLMTexture {};
+struct GLMFrameBufferObject {};
+struct GLMProgram {};
+struct GLMQuery {};
+struct GLMRendererInfoFields {};
+
+#define GLMPRINTF(args)
+#define GLMPRINTSTR(args)
+#define GLMPRINTTEXT(args)
+
+#define GLMTEXTUREMODE_DECAL 0
+#define GLMTEXTUREMODE_MODULATE 0
+
+#ifndef __gl_h_
+#ifndef GLMPRINTF_LEVEL
+typedef int GLMPRINTF_LEVEL;
+#endif
+#ifndef GLenum
+typedef int GLenum;
+#endif
+#ifndef GLclampf
+typedef int GLclampf;
+#endif
+#ifndef GLuint
+typedef int GLuint;
+#endif
+#ifndef GLint
+typedef int GLint;
+#endif
+#ifndef GLsizei
+typedef int GLsizei;
+#endif
+#ifndef GLfloat
+typedef int GLfloat;
+#endif
+#ifndef GLboolean
+typedef int GLboolean;
+#endif
+#endif
+
+#elif defined(DX_TO_GL_ABSTRACTION)
 
 #undef PROTECTED_THINGS_ENABLE
 
 #include <GL/gl.h>
 #include <GL/glext.h>
-
-#include "tier0/basetypes.h"
-#include "tier0/platform.h"
 
 #include "togl/glmdebug.h"
 #include "togl/glbase.h"

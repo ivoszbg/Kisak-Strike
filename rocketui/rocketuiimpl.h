@@ -5,7 +5,7 @@
 #include "appframework/ilaunchermgr.h"
 #endif
 
-#if defined ( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 #include "togl/rendermechanism.h"
 #endif
 

@@ -31,7 +31,10 @@ endif()
 add_definitions(-DVERSION_SAFE_STEAM_API_INTERFACES)
 
 if( GL )
-    add_definitions(-DGL_GLEXT_PROTOTYPES -DDX_TO_GL_ABSTRACTION)
+    if( NOT USE_DXVK )
+        message(FATAL_ERROR "GL is ON but USE_DXVK is OFF")
+        add_definitions(-DGL_GLEXT_PROTOTYPES -DDX_TO_GL_ABSTRACTION)
+    endif()
 endif()
 if( NOT POSIX )
     #"$BASE;strncpy=use_Q_strncpy_instead;_snprintf=use_Q_snprintf_instead" [!$POSIX]

@@ -10,6 +10,20 @@
 
 #include "appframework/ilaunchermgr.h"
 
+#ifdef USE_DXVK
+#include <SDL2/SDL.h>
+
+void toglGetClientRect( VD3DHWND hWnd, RECT *destRect )
+{
+    int w, h;
+    SDL_GetWindowSize( (SDL_Window*)hWnd, &w, &h );
+    destRect->left = 0;
+    destRect->top = 0;
+    destRect->right = w;
+    destRect->bottom = h;
+}
+#endif // USE_DXVK
+
 void GlobalMemoryStatus( MEMORYSTATUS *pOut )
 {
 	//cheese: return 2GB physical
@@ -46,9 +60,11 @@ void SetThreadAffinityMask( void *hThread, int nMask )
 	DebuggerBreak();
 }
 
+#if !defined( USE_DXVK )
 bool GUID::operator==( const struct _GUID &other ) const
 {
 	DebuggerBreak();
 	return memcmp( this, &other, sizeof( GUID ) ) == 0;
 }
-#endif
+#endif // !USE_DXVK
+#endif // _WIN32

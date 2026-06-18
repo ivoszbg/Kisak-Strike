@@ -541,7 +541,7 @@ void D3DDeviceWrapper::ExecutePushBuffer( PushBuffer const* pb)
 				break;
 			}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			case PBCMD_SET_RENDERSTATEINLINE:
 			{
 				VPROF_BUFFER_PLAYBACK( "SET_RENDERSTATEINLINE" );
@@ -711,7 +711,7 @@ void D3DDeviceWrapper::ExecutePushBuffer( PushBuffer const* pb)
 				break;
 			}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			case PBCMD_UNLOCK_ACTAULSIZE_VB:
 			{
 				VPROF_BUFFER_PLAYBACK( "UNLOCK_ACTUALSIZE_VB" );
@@ -859,7 +859,7 @@ void D3DDeviceWrapper::ExecutePushBuffer( PushBuffer const* pb)
 			}
 			break;
 			
-#ifndef DX_TO_GL_ABSTRACTION
+#if !defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			case PBCMD_STRETCHRECT_NVAPI:
 			{
 				VPROF_BUFFER_PLAYBACK( "STRETCHRECTNVAPI" );
@@ -919,7 +919,7 @@ void D3DDeviceWrapper::ExecutePushBuffer( PushBuffer const* pb)
 				Dx9Device()->SetScissorRect( pRect );
 			}
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			case PBCMD_ACQUIRE_THREAD_OWNERSHIP:
 			{
 				VPROF_BUFFER_PLAYBACK( "ACQUIRE_THREAD_OWNERSHIP" );

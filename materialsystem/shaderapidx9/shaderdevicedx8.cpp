@@ -1984,6 +1984,10 @@ void CShaderDeviceDx8::SetPresentParameters( void* hWnd, int nAdapter, const Sha
 		m_PresentParameters.BackBufferWidth = useDefault ? mode.m_nWidth : info.m_DisplayMode.m_nWidth;
 		m_PresentParameters.BackBufferHeight = useDefault ? mode.m_nHeight : info.m_DisplayMode.m_nHeight;
 		m_PresentParameters.BackBufferFormat = ImageLoader::ImageFormatToD3DFormat( backBufferFormat );
+#if defined( USE_DXVK )
+		if ( m_PresentParameters.BackBufferFormat == D3DFMT_R8G8B8 )
+			m_PresentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
+#endif
 #if defined( _X360 )
 		m_PresentParameters.FrontBufferFormat = D3DFMT_LE_X8R8G8B8;
 #endif
@@ -2054,6 +2058,10 @@ void CShaderDeviceDx8::SetPresentParameters( void* hWnd, int nAdapter, const Sha
 			m_PresentParameters.BackBufferHeight = info.m_DisplayMode.m_nHeight;
 		}
 		m_PresentParameters.BackBufferFormat = ImageLoader::ImageFormatToD3DFormat( backBufferFormat );
+#if defined( USE_DXVK )
+		if ( m_PresentParameters.BackBufferFormat == D3DFMT_R8G8B8 )
+			m_PresentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
+#endif
 		m_PresentParameters.BackBufferCount = 1; // Windowed, so only double buffer
 	}
 
@@ -3912,11 +3920,14 @@ void CShaderDeviceDx8::Present()
 {
 	LOCK_SHADERAPI();
 
+	Warning( "DX_TRACE: CShaderDeviceDx8::Present enter\n" );
+
 	// flush the dynamic buffer and execute the per-draw call queuene
 	g_pShaderAPI->OnPresent();
 
 	if ( !IsDeactivated() )
 	{
+		Warning( "DX_TRACE: Present EndScene\n" );
 		Dx9Device()->EndScene();
 	}
 
@@ -3930,12 +3941,14 @@ void CShaderDeviceDx8::Present()
 		// don't present if the device is in an invalid state and in queued mode
 		if ( m_DeviceState != DEVICE_STATE_OK )
 		{
+			Warning( "DX_TRACE: Present device state not OK\n" );
 			bValidPresent = false;
 		}
 		// check for lost device early in threaded mode
 		CheckDeviceLost( m_bOtherAppInitializing );
 		if ( m_DeviceState != DEVICE_STATE_OK )
 		{
+			Warning( "DX_TRACE: Present device lost after check\n" );
 			bValidPresent = false;
 		}
 	}
@@ -3955,7 +3968,7 @@ void CShaderDeviceDx8::Present()
 		if ( IsPC() && ( m_IsResizing || ( m_ViewHWnd != (VD3DHWND)m_hWnd ) ) )
 		{
 			RECT destRect;
-#if !defined( DX_TO_GL_ABSTRACTION )
+#if !defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			GetClientRect( ( HWND )m_ViewHWnd, &destRect );
 #else
 			toglGetClientRect( (VD3DHWND)m_ViewHWnd, &destRect );
@@ -3971,15 +3984,22 @@ void CShaderDeviceDx8::Present()
 			srcRect.bottom = viewport.m_nTopLeftY + viewport.m_nHeight;
 
 			MICRO_PROFILE( g_mp_Present );
+			Warning( "DX_TRACE: Present (with rects)\n" );
 			hr = Dx9Device()->Present( &srcRect, &destRect, (VD3DHWND)m_ViewHWnd, 0 );
 		}
 		else
 		{
 			g_pShaderAPI->OwnGPUResources( false );
 			MICRO_PROFILE( g_mp_Present );
+			Warning( "DX_TRACE: Present (fullscreen)\n" );
 			hr = Dx9Device()->Present( 0, 0, 0, 0 );
 		}
 	}
+
+	if ( FAILED(hr) )
+		Warning( "DX_TRACE: D3D Present failed: 0x%x\n", hr );
+	else
+		Warning( "DX_TRACE: Present succeeded\n" );
 
 	UpdatePresentStats();
 

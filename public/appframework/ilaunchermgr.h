@@ -26,8 +26,15 @@
 #include "appframework/iappsystem.h"
 #include "inputsystem/iinputsystem.h"
 
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 #include "togl/glmgrbasics.h"
 #include "togl/glmdisplay.h"
+#elif defined( USE_DXVK )
+#include "togl/rendermechanism.h"
+struct GLMRendererInfoFields;
+typedef void* PseudoGLContextPtr;
+class GLMDisplayDB;
+#endif
 
 // if you rev this version also update materialsystem/cmaterialsystem.cpp CMaterialSystem::Connect as it defines the string directly
 #if defined( USE_SDL )

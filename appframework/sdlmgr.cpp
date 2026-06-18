@@ -14,6 +14,10 @@
 #include "togl/rendermechanism.h"
 #include "tier0/fasttimer.h"
 
+#if defined( USE_DXVK )
+#include "materialsystem/imaterialsystem.h"
+#endif
+
 
 // NOTE: This has to be the last file included! (turned off below, since this is included like a header)
 #include "tier0/memdbgon.h"
@@ -197,7 +201,7 @@ public:
 	virtual void RenderedSize( uint &width, uint &height, bool set );	// either set or retrieve rendered size value (from dxabstract)
 	virtual void DisplayedSize( uint &width, uint &height );			// query backbuffer size (window size whether FS or windowed)
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 	virtual void GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *countOut, GLMRendererInfoFields *rendInfoOut );
 
 	virtual PseudoGLContextPtr	GetMainContext();
@@ -209,6 +213,10 @@ public:
 	virtual GLMDisplayDB *GetDisplayDB( void );
 
 	virtual void ShowPixels( CShowPixelsParams *params );
+#endif
+
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
+	virtual double GetPrevGLSwapWindowTime() { return m_flPrevGLSwapWindowTime; }
 #endif
 
 	virtual void GetStackCrawl( CStackCrawlParams *params );
@@ -233,8 +241,10 @@ public:
 
 	virtual void OnFrameRendered();
 
-	virtual double GetPrevGLSwapWindowTime() { return m_flPrevGLSwapWindowTime; }
-	
+#if defined( USE_DXVK )
+	virtual double GetPrevGLSwapWindowTime() { return 0.0; }
+#endif
+
 	// Returns all dependent libraries
 	virtual const AppSystemInfo_t* GetDependencies() {return NULL;}
 
@@ -262,7 +272,7 @@ public:
 private:
 	void handleKeyInput( const SDL_Event &event );
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 	SDL_GLContext m_GLContext;
 	GLuint m_readFBO;
 	GLMDisplayDB *m_displayDB;
@@ -464,8 +474,7 @@ InitReturnVal_t CSDLMgr::Init()
 		if (SDL_Init(SDL_INIT_VIDEO) == -1)
 			Error( "SDL_Init(SDL_INIT_VIDEO) failed: %s", SDL_GetError() );
 
-#if defined( DX_TO_GL_ABSTRACTION )
-		if ( CommandLine()->FindParm( "-gl_debug" ) )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 		{
 			SDL_GL_SetAttribute( SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG );
 		}
@@ -484,7 +493,7 @@ InitReturnVal_t CSDLMgr::Init()
 		m_bForbidMouseGrab = false;
 	}
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	m_GLContext = NULL;
 	m_readFBO = 0;
 	m_displayDB = NULL;
@@ -612,8 +621,12 @@ void CSDLMgr::Shutdown()
 	SDL_FreeCursor( m_hSystemArrowCursor );
 #endif
 
-	if (gGL && m_readFBO)
+	if (m_readFBO)
+	{
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 		gGL->glDeleteFramebuffersEXT(1, &m_readFBO);
+#endif
+	}
 	m_readFBO = 0;
 
 	DestroyGameWindow();
@@ -710,8 +723,11 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	int x = SDL_WINDOWPOS_CENTERED_DISPLAY( displayindex );
 	int y = SDL_WINDOWPOS_CENTERED_DISPLAY( displayindex );
 	int flags = SDL_WINDOW_HIDDEN;
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	flags |= SDL_WINDOW_OPENGL;
+#endif
+#if defined( USE_DXVK )
+	flags |= SDL_WINDOW_VULKAN;
 #endif
 	m_Window = SDL_CreateWindow( pTitle, x, y, width, height,  flags );
 
@@ -751,7 +767,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 		SDL_SetWindowFullscreen(m_Window, SDL_TRUE);
 	}
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	m_GLContext = SDL_GL_CreateContext(m_Window);
 	if (m_GLContext == NULL)
 		Error( "Failed to create GL context: %s", SDL_GetError() );
@@ -761,6 +777,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	// !!! FIXME: note for later...we never delete this context anywhere, I think.
 	// !!! FIXME:  when we do get around to that, don't forget to delete/NULL gGL!
 
+#ifndef USE_DXVK
     static CDynamicFunctionOpenGL< true, const GLubyte *( APIENTRY *)(GLenum name), const GLubyte * > glGetString( NULL, "glGetString");
     static CDynamicFunctionOpenGL< true, GLvoid ( APIENTRY *)(GLenum pname, GLint *params), GLvoid > glGetIntegerv( NULL, "glGetIntegerv");
 
@@ -785,9 +802,16 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	}
 
 	gGL = GetOpenGLEntryPoints(VoidFnPtrLookup_GlMgr);
+#else
+	// With DXVK, we don't need any GL initialization
+	gGL = NULL;
+#endif
 
+#ifndef USE_DXVK
 	// It is now safe to call any base GL entry point that's supplied by gGL.
 	// You still need to explicitly test for extension entry points, though!
+
+#endif
 
 	if ( CommandLine()->FindParm( "-gl_dump_strings" ) )
 	{
@@ -805,6 +829,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 		DebugPrintf("\n");
 	}
 
+#ifndef USE_DXVK
 	gGL->glGenFramebuffersEXT(1, &m_readFBO);
 
 	gGL->glViewport(0, 0, width, height);    /* Reset The Current Viewport And Perspective Transformation */
@@ -819,6 +844,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	SDL_GL_SwapWindow(m_Window);
 	gGL->glClear(GL_COLOR_BUFFER_BIT);
 	SDL_GL_SwapWindow(m_Window);
+#endif
 #endif // DX_TO_GL_ABSTRACTION
 
 	m_WindowWidth = width;
@@ -2125,6 +2151,27 @@ GLMDisplayDB *CSDLMgr::GetDisplayDB( void )
 
 
 #endif // DX_TO_GL_ABSTRACTION
+
+#if defined( USE_DXVK )
+
+// DXVK stubs for methods that are inside DX_TO_GL_ABSTRACTION guards
+
+void CSDLMgr::GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *countOut, GLMRendererInfoFields *rendInfoOut ) { *ptrOut = NULL; *countOut = 0; }
+
+PseudoGLContextPtr CSDLMgr::GetMainContext() { return NULL; }
+PseudoGLContextPtr CSDLMgr::CreateExtraContext() { return NULL; }
+void CSDLMgr::DeleteContext( PseudoGLContextPtr hContext ) {}
+bool CSDLMgr::MakeContextCurrent( PseudoGLContextPtr hContext ) { return false; }
+
+GLMDisplayDB *CSDLMgr::GetDisplayDB( void ) { return NULL; }
+
+void CSDLMgr::ShowPixels( CShowPixelsParams *params )
+{
+	SDLAPP_FUNC;
+	SDL_GL_SwapWindow( m_Window );
+}
+
+#endif // USE_DXVK
 
 #endif  // !DEDICATED
 

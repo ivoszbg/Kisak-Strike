@@ -9,6 +9,9 @@
 #include "../dx9sdk/include/d3d9types.h"
 #include "dx11sdk/d3d11.h"
 #endif
+#if defined( USE_DXVK )
+#include "togl/rendermechanism.h"
+#endif
 #include "bitmap/imageformat.h"
 #include "basetypes.h"
 #include "tier0/dbg.h"

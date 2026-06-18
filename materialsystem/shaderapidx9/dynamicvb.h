@@ -188,7 +188,7 @@ private:
 	void Create( D3DDeviceWrapper *pD3D );
 	inline void ReallyUnlock( int unlockBytes )
 	{
-		#if DX_TO_GL_ABSTRACTION
+		#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 			// Knowing how much data was actually written is critical for performance under OpenGL.
 			#if SHADERAPI_NO_D3DDeviceWrapper
 			m_pVB->UnlockActualSize( unlockBytes );
