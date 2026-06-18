@@ -1311,7 +1311,7 @@ public:
 
 	virtual uint32 GetFrameTimestamps( ApplicationPerformanceCountersInfo_t &apci, ApplicationInstantCountersInfo_t & aici ) = 0;
 	
-#if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
+#if ( defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK ) ) && !defined( _GAMECONSOLE )
 	virtual void				DoStartupShaderPreloading( void ) = 0;
 #endif	
 

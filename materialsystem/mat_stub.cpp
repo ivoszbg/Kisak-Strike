@@ -2144,7 +2144,7 @@ public:
 		pFallbackShader[0] = 0;
 	}
 
-#if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
+#if ( defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK ) ) && !defined( _GAMECONSOLE )
 	virtual void DoStartupShaderPreloading( void )
 	{
 	}

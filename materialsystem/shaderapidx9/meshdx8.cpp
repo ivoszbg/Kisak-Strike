@@ -3895,6 +3895,7 @@ void CMeshDX8::Draw( CPrimList *pLists, int nLists )
 
 void CMeshDX8::DrawInternal( const Vector4D *pDiffuseModulation, CPrimList *pLists, int nLists )
 {
+	Warning( "DX_TRACE: DrawInternal called\n" );
 #ifdef DX_TO_GL_ABSTRACTION
 	HandleLateCreation();
 #endif
@@ -4029,6 +4030,7 @@ void CMeshDX8::DrawPrims( const unsigned char *pInstanceCommandBuffer )
 
 void CMeshDX8::RenderPass( const unsigned char *pInstanceCommandBuffer )
 {
+	Warning( "DX_TRACE: RenderPass called\n" );
 	LOCK_SHADERAPI();
 	VPROF( "CMeshDX8::RenderPass" );
 

@@ -309,7 +309,7 @@ protected:
 
 
 	void OnDebugEvent( const char * pEvent = "" );
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 public:
 	virtual void DoStartupShaderPreloading( void );
 

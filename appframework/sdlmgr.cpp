@@ -722,7 +722,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	displayindex = displayindex < 0 ? 0 : displayindex;
 	int x = SDL_WINDOWPOS_CENTERED_DISPLAY( displayindex );
 	int y = SDL_WINDOWPOS_CENTERED_DISPLAY( displayindex );
-	int flags = SDL_WINDOW_HIDDEN;
+	int flags = SDL_WINDOW_SHOWN;
 #if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 	flags |= SDL_WINDOW_OPENGL;
 #endif

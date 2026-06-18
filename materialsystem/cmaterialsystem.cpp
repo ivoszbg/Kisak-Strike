@@ -4810,10 +4810,16 @@ void CMaterialSystem::GetShaderFallback( const char *pShaderName, char *pFallbac
 //-----------------------------------------------------------------------------
 // Triggers OpenGL shader preloading at game startup
 //-----------------------------------------------------------------------------
-#if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
+#if !defined( _GAMECONSOLE )
 void	CMaterialSystem::DoStartupShaderPreloading( void )
 {
+	Warning( "DX_TRACE: CMaterialSystem::DoStartupShaderPreloading\n" );
+#if defined( USE_DXVK )
+	if ( g_pShaderDevice )
+		g_pShaderDevice->DoStartupShaderPreloading();
+#else
 	GetRenderContextInternal()->DoStartupShaderPreloading();
+#endif
 }
 #endif
 

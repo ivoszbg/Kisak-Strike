@@ -3053,6 +3053,7 @@ bool CShaderAPIDx8::RestorePersistedDisplay( bool bUseFrontBuffer )
 	Dx9Device()->SetPixelShader( pPixelShader );
 	Dx9Device()->SetVertexShaderConstantF( 0, (FLOAT*)&matWVP, 4 );
 	Dx9Device()->SetVertexDeclaration( pVertexDecl );
+	fprintf(stderr, "DX_TRACE: DrawPrimitiveUP type=%d count=%d\n", D3DPT_QUADLIST, 1); fflush(stderr);
 	Dx9Device()->DrawPrimitiveUP( D3DPT_QUADLIST, 1, Vertices, sizeof( COLORVERTEX ) );
 
 	Dx9Device()->SetVertexShader( NULL );
@@ -3152,6 +3153,18 @@ bool CShaderAPIDx8::OnDeviceInit()
 
 	Warning( "DX_TRACE: DoSwapBuffers BeginScene\n" );
 	Dx9Device()->BeginScene();
+
+#if defined( USE_DXVK )
+	{
+		IDirect3DSurface9 *pBackBuffer = NULL;
+		HRESULT hr = Dx9Device()->GetBackBuffer( 0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer );
+		if ( SUCCEEDED(hr) && pBackBuffer )
+		{
+			Dx9Device()->SetRenderTarget( 0, pBackBuffer );
+			pBackBuffer->Release();
+		}
+	}
+#endif
 
 	return true;
 }
@@ -5228,7 +5241,8 @@ void CShaderAPIDx8::ForceHardwareSync_WithManagedTexture()
 				unsigned short indices[3] = { 0, 1, 2 };
 				Vector verts[3] = {vec3_origin, vec3_origin, vec3_origin};
 
-				Dx9Device()->DrawIndexedPrimitiveUP(
+				fprintf(stderr, "DX_TRACE: DrawIndexedPrimitiveUP (debug)\n"); fflush(stderr);
+			Dx9Device()->DrawIndexedPrimitiveUP(
 					D3DPT_TRIANGLELIST,
 					0,				// Min vertex index
 					3,				// Num vertices used
@@ -7670,8 +7684,8 @@ FORCEINLINE void CShaderAPIDx8::SetVertexShaderConstantInternal( int var, float 
 		if ( !bForce && memcmp( pVec, &m_DynamicState.m_pVectorVertexShaderConstant[var], numVecs * 4 * sizeof( float ) ) == 0 )
 			return;
 
-		Dx9Device()->SetVertexShaderConstantF( var, pVec, numVecs );
-		memcpy( &m_DynamicState.m_pVectorVertexShaderConstant[var], pVec, numVecs * 4 * sizeof(float) );
+	Dx9Device()->SetVertexShaderConstantF( var, pVec, numVecs );
+	memcpy( &m_DynamicState.m_pVectorVertexShaderConstant[var], pVec, numVecs * 4 * sizeof(float) );
 	}
 	else
 	{
@@ -12226,7 +12240,8 @@ void CShaderAPIDx8::CopyRenderTargetToTextureEx( ShaderAPITextureHandle_t textur
 			SetRenderStateForce( D3DRS_ZWRITEENABLE, FALSE );
 			SetRenderStateForce( D3DRS_COLORWRITEENABLE, 0 );
 
-			Dx9Device()->DrawPrimitiveUP_RESZ( &gRESZDummyVB );
+			fprintf(stderr, "DX_TRACE: DrawPrimitiveUP_RESZ\n"); fflush(stderr);
+		Dx9Device()->DrawPrimitiveUP_RESZ( &gRESZDummyVB );
 
 			SetRenderStateForce( D3DRS_ZWRITEENABLE, TRUE );
 			SetRenderStateForce( D3DRS_ZENABLE, TRUE );
@@ -13389,6 +13404,8 @@ void CShaderAPIDx8::LoadCameraToWorld( )
 
 void CShaderAPIDx8::LoadMatrix( float *m )
 {
+	fprintf(stderr, "DX_TRACE: ShaderAPI::LoadMatrix [%.2f %.2f %.2f %.2f | %.2f %.2f %.2f %.2f | %.2f %.2f %.2f %.2f | %.2f %.2f %.2f %.2f]\n",
+		m[0],m[1],m[2],m[3],m[4],m[5],m[6],m[7],m[8],m[9],m[10],m[11],m[12],m[13],m[14],m[15]); fflush(stderr);
 	// Check for identity...
 	if ( (fabs(m[0] - 1.0f) < 1e-3) && (fabs(m[5] - 1.0f) < 1e-3) && (fabs(m[10] - 1.0f) < 1e-3) && (fabs(m[15] - 1.0f) < 1e-3) &&
 		 (fabs(m[1]) < 1e-3)  && (fabs(m[2]) < 1e-3)  && (fabs(m[3]) < 1e-3) &&
@@ -13558,6 +13575,7 @@ void CShaderAPIDx8::Ortho( double left, double top, double right, double bottom,
 //		D3DXMatrixOrthoOffCenterLH( &matrix, left, right, bottom, top, zNear, zFar );
 
 		D3DXMatrixOrthoOffCenterRH( &matrix, left, right, top, bottom, zNear, zFar );
+		fprintf(stderr, "DX_TRACE: Ortho l=%.1f r=%.1f t=%.1f b=%.1f zn=%.1f zf=%.1f\n", left, right, top, bottom, zNear, zFar); fflush(stderr);
 		m_pMatrixStack[m_CurrStack]->MultMatrixLocal(&matrix);
 		Assert( m_CurrStack == MATERIAL_PROJECTION );
 		UpdateMatrixTransform();
@@ -13573,6 +13591,8 @@ void CShaderAPIDx8::PerspectiveX( double fovx, double aspect, double zNear, doub
 		Assert( m_CurrStack == MATERIAL_PROJECTION );
 		D3DXMATRIX rh;
 		D3DXMatrixPerspectiveRH( &rh, width, height, zNear, zFar );
+		fprintf(stderr, "DX_TRACE: PerspectiveX zn=%.1f zf=%.1f w=%.1f h=%.1f mat[0]=[%.2f %.2f %.2f %.2f]\n",
+			zNear, zFar, width, height, rh.m[0][0], rh.m[0][1], rh.m[0][2], rh.m[0][3]); fflush(stderr);
 		m_pMatrixStack[m_CurrStack]->MultMatrixLocal(&rh);
 		UpdateMatrixTransform();
 	}
@@ -13594,6 +13614,7 @@ void CShaderAPIDx8::PerspectiveOffCenterX( double fovx, double aspect, double zN
 		Assert( m_CurrStack == MATERIAL_PROJECTION );
 		D3DXMATRIX rh;
 		D3DXMatrixPerspectiveOffCenterRH( &rh, flFrontPlaneLeft, flFrontPlaneRight, flFrontPlaneBottom, flFrontPlaneTop, zNear, zFar );
+		fprintf(stderr, "DX_TRACE: PerspectiveOffCenterX zn=%.1f zf=%.1f\n", zNear, zFar); fflush(stderr);
 		m_pMatrixStack[m_CurrStack]->MultMatrixLocal(&rh);
 		UpdateMatrixTransform();
 	}
@@ -13733,8 +13754,16 @@ void CShaderAPIDx8::SetVertexShaderViewProj()
 #ifndef _PS3
 	D3DXMatrixTranspose( &transpose, &transpose );
 #endif // _PS3
-		
+
+	fprintf(stderr, "DX_TRACE: SetVtxShaderMVP r0=[%.2f %.2f %.2f %.2f] r1=[%.2f %.2f %.2f %.2f] r2=[%.2f %.2f %.2f %.2f] r3=[%.2f %.2f %.2f %.2f]\n",
+		transpose.m[0][0], transpose.m[0][1], transpose.m[0][2], transpose.m[0][3],
+		transpose.m[1][0], transpose.m[1][1], transpose.m[1][2], transpose.m[1][3],
+		transpose.m[2][0], transpose.m[2][1], transpose.m[2][2], transpose.m[2][3],
+		transpose.m[3][0], transpose.m[3][1], transpose.m[3][2], transpose.m[3][3]); fflush(stderr);
+
 	SetVertexShaderConstantInternal( VERTEX_SHADER_VIEWPROJ, transpose, 4 );
+	fprintf(stderr, "DX_DRAW: SetVtxShaderViewProj @%d [%.4f %.4f %.4f %.4f]\n", VERTEX_SHADER_VIEWPROJ,
+		transpose.m[0][0], transpose.m[0][1], transpose.m[0][2], transpose.m[0][3]); fflush(stderr);
 }
 
 void CShaderAPIDx8::SetVertexShaderModelViewProjAndModelView( void )
@@ -14706,6 +14735,7 @@ void CShaderAPIDx8::ClearBuffers( bool bClearColor, bool bClearDepth, bool bClea
 #endif
 	
 	D3DCOLOR clearColor = GetActualClearColor( m_DynamicState.m_ClearColor );
+	fprintf(stderr, "DX_TRACE: ClearBuffersMain color=0x%08x mask=0x%x vp=%dx%d\n", clearColor, mask, m_DesiredState.m_Viewport.Width, m_DesiredState.m_Viewport.Height); fflush(stderr);
 
 	if ( mask != 0 )
 	{

@@ -278,7 +278,7 @@ public:
 	virtual void RefreshFrontBufferNonInteractive( ) {}
 	virtual void HandleThreadEvent( uint32 threadEvent ) {}
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 	virtual void DoStartupShaderPreloading( void ) {}
 #endif
 

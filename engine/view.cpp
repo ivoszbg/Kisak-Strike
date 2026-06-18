@@ -225,7 +225,11 @@ void V_RenderView( void )
 	VPROF( "V_RenderView" );
 	MDLCACHE_COARSE_LOCK_(g_pMDLCache);
 
+	fprintf(stderr, "DX_TRACE: V_RenderView enter\n"); fflush(stderr);
+
 	bool bCanRenderWorld = ( host_state.worldmodel != NULL ) && GetBaseLocalClient().IsActive();
+
+	fprintf(stderr, "DX_TRACE: V_RenderView bCanRender=%d worldmodel=%p active=%d\n", bCanRenderWorld, host_state.worldmodel, GetBaseLocalClient().IsActive()); fflush(stderr);
 
 	bCanRenderWorld = bCanRenderWorld && !EngineVGui()->IsPlayingFullScreenVideo();
 
@@ -269,6 +273,7 @@ void V_RenderView( void )
 		// We can get into situations where some other material system app
 		// is trying to start up; in those cases, we shouldn't render...
 		vrect_t scr_vrect = videomode->GetClientViewRect();
+		fprintf(stderr, "DX_TRACE: g_ClientDLL->View_Render at %dx%d\n", scr_vrect.width, scr_vrect.height); fflush(stderr);
 		g_ClientDLL->View_Render( &scr_vrect );
 
 		// Cleanup all of the immediate cleanup decals here, after we've rendered the views.

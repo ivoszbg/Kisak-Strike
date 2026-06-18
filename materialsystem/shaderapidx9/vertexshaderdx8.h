@@ -119,7 +119,7 @@ public:
 	virtual const char *GetActivePixelShaderName() = 0;
 #endif
 
-#if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
+#if ( defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK ) ) && !defined( _GAMECONSOLE )
 	virtual void DoStartupShaderPreloading() = 0;
 #endif
 

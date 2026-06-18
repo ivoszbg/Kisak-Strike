@@ -2537,6 +2537,8 @@ bool CGame::Shutdown( void )
 void *CGame::GetMainWindow( void )
 {
 #if defined( LINUX )
+	if ( g_pLauncherMgr )
+		return g_pLauncherMgr->GetWindowRef();
 	return 0;
 #else
 	return (void*)m_hWindow;

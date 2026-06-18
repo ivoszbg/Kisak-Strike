@@ -2857,7 +2857,8 @@ Refresh the screen
 */
 void Host_UpdateScreen( void )
 {
-#ifndef DEDICATED 
+#ifndef DEDICATED
+	Warning( "DX_TRACE: Host_UpdateScreen\n" );
 	if( r_ForceRestore.GetInt() )
 	{
 		ForceMatSysRestore();
@@ -3434,6 +3435,7 @@ void CheckSpecialCheatVars()
 void _Host_RunFrame_Render()
 {
 #ifndef DEDICATED
+	fprintf(stderr, "DX_TRACE: _Host_RunFrame_Render\n"); fflush(stderr);
 	VPROF( "_Host_RunFrame_Render" );
 
 	CheckSpecialCheatVars();
@@ -3985,6 +3987,7 @@ static void PrintFsStats()
 
 void _Host_RunFrame (float time)
 {
+	fprintf(stderr, "DX_TRACE: _Host_RunFrame\n"); fflush(stderr);
 	g_HostTimes.MarkFrameStartTime();
 
 	MDLCACHE_COARSE_LOCK_(g_pMDLCache);

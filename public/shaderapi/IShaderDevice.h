@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -303,7 +303,7 @@ public:
 	virtual void RefreshFrontBufferNonInteractive( ) = 0;
 	virtual void HandleThreadEvent( uint32 threadEvent ) = 0;
 
-#if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
+#if ( defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK ) ) && !defined( _GAMECONSOLE )
 	virtual void DoStartupShaderPreloading( void ) = 0;
 #endif
 	

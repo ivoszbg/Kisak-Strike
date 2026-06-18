@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======//
+//====== Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: 
 //
@@ -218,6 +218,9 @@ inline float CViewSetup::ComputeViewMatrices( VMatrix *pWorldToView, VMatrix *pV
 	else
 	{
 		MatrixBuildPerspectiveX( *pViewToProjection, fov, flAspectRatio, zNear, zFar );
+		fprintf(stderr, "DX_TRACE: ComputeViewMatrices fov=%.2f aspect=%.2f zn=%.4f zf=%.4f p[0]=[%.2f %.2f %.2f %.2f]\n",
+			fov, flAspectRatio, zNear, zFar, pViewToProjection->m[0][0], pViewToProjection->m[0][1], 
+			pViewToProjection->m[0][2], pViewToProjection->m[0][3]); fflush(stderr);
 	}
 
 	MatrixMultiply( *pViewToProjection, *pWorldToView, *pWorldToProjection );

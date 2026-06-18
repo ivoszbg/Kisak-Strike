@@ -1738,10 +1738,12 @@ static DWORD ComputeDeviceCreationFlags( D3DCAPS& caps, bool bSoftwareVertexProc
 	if ( !bSoftwareVertexProcessing )
 	{
 		nDeviceCreationFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+#if !defined( USE_DXVK )
 		if ( bPureDeviceSupported )
 		{
 			nDeviceCreationFlags |= D3DCREATE_PUREDEVICE;
 		}
+#endif
 	}
 	else
 	{
@@ -1985,8 +1987,8 @@ void CShaderDeviceDx8::SetPresentParameters( void* hWnd, int nAdapter, const Sha
 		m_PresentParameters.BackBufferHeight = useDefault ? mode.m_nHeight : info.m_DisplayMode.m_nHeight;
 		m_PresentParameters.BackBufferFormat = ImageLoader::ImageFormatToD3DFormat( backBufferFormat );
 #if defined( USE_DXVK )
-		if ( m_PresentParameters.BackBufferFormat == D3DFMT_R8G8B8 )
-			m_PresentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
+		// DXVK-native: force X8R8G8B8 (no alpha) to avoid transparency issues with compositors
+		m_PresentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
 #endif
 #if defined( _X360 )
 		m_PresentParameters.FrontBufferFormat = D3DFMT_LE_X8R8G8B8;
@@ -2059,8 +2061,7 @@ void CShaderDeviceDx8::SetPresentParameters( void* hWnd, int nAdapter, const Sha
 		}
 		m_PresentParameters.BackBufferFormat = ImageLoader::ImageFormatToD3DFormat( backBufferFormat );
 #if defined( USE_DXVK )
-		if ( m_PresentParameters.BackBufferFormat == D3DFMT_R8G8B8 )
-			m_PresentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
+		m_PresentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
 #endif
 		m_PresentParameters.BackBufferCount = 1; // Windowed, so only double buffer
 	}
@@ -2432,6 +2433,9 @@ IDirect3DDevice9* CShaderDeviceDx8::InvokeCreateDevice( void* hWnd, int nAdapter
 	HRESULT hr = D3D()->CreateDevice( nAdapter, devType,
 		(VD3DHWND)hWnd, deviceCreationFlags, &m_PresentParameters, &pD3DDevice );
 
+	fprintf(stderr, "DX_TRACE: CreateDevice hr=0x%x swapEffect=%d bbCount=%d windowed=%d\n", 
+		hr, m_PresentParameters.SwapEffect, m_PresentParameters.BackBufferCount, m_PresentParameters.Windowed);
+	fflush(stderr);
 
 	if (FAILED(hr) || !pD3DDevice)
 	{
@@ -4246,7 +4250,7 @@ void CShaderDeviceDx8::DestroyPixelShader( PixelShaderHandle_t hShader )
 	ShaderManager()->DestroyPixelShader( hShader );
 }
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 void CShaderDeviceDx8::DoStartupShaderPreloading( void )
 {
 	ShaderManager()->DoStartupShaderPreloading();

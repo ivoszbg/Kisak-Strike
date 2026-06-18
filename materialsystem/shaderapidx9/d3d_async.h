@@ -714,6 +714,11 @@ public:
 	}
 
 
+	FORCEINLINE HRESULT GetBackBuffer( UINT iSwapChain, UINT iBackBuffer, D3DBACKBUFFER_TYPE Type, IDirect3DSurface9 **ppBackBuffer )
+	{
+		return m_pD3DDevice->GetBackBuffer( iSwapChain, iBackBuffer, Type, ppBackBuffer );
+	}
+
 	FORCEINLINE void SetRenderTarget( int idx, IDirect3DSurface9 *new_rt )
 	{
 		if (ASyncMode())
@@ -1345,7 +1350,8 @@ public:
 			SubmitIfNotBusy();
 		}
 		else
-			DO_D3D( DrawPrimitive( PrimitiveType, StartVertex, PrimitiveCount ) );
+		fprintf(stderr, "DX_TRACE: D3DWrapper::DrawPrimitive(%d,%d)\n", PrimitiveType, PrimitiveCount); fflush(stderr);
+		DO_D3D( DrawPrimitive( PrimitiveType, StartVertex, PrimitiveCount ) );
 
 	}
 
@@ -1475,6 +1481,7 @@ public:
 		}
 		else
 		{
+			fprintf(stderr, "DX_TRACE: D3DWrapper::DrawIndexedPrimitive(%d,%d)\n", Type, PrimitiveCount); fflush(stderr);
 			DO_D3D( DrawIndexedPrimitive( Type, BaseVertexIndex, MinIndex, NumVertices, StartIndex, PrimitiveCount ) );
 		}
 	}

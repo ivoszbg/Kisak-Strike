@@ -719,7 +719,7 @@ private:
 	IThreadPool * CreateMatQueueThreadPool();
 	void DestroyMatQueueThreadPool();
 
-#if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
+#if ( defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK ) ) && !defined( _GAMECONSOLE )
 	void									DoStartupShaderPreloading( void );
 #endif
 	

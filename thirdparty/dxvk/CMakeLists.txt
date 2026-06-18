@@ -12,11 +12,7 @@ if(DXVK_BUILD_FROM_SOURCE)
         GIT_TAG v2.7.1
         GIT_SHALLOW TRUE
         GIT_SUBMODULES "include/vulkan" "include/spirv" "include/native/directx" "subprojects/libdisplay-info"
-        CONFIGURE_COMMAND meson setup <BINARY_DIR>/meson-build
-            --buildtype=release
-            -Denable_d3d9=true -Denable_d3d10=false
-            -Denable_d3d11=false -Denable_dxgi=false
-            -Dnative_sdl2=enabled -Dnative_glfw=disabled
+        CONFIGURE_COMMAND meson setup --buildtype=release -Denable_d3d9=true -Denable_d3d10=false -Denable_d3d11=false -Denable_dxgi=false -Dnative_sdl2=enabled -Dnative_glfw=disabled ${CMAKE_CURRENT_SOURCE_DIR}/dxvk-source <BINARY_DIR>/meson-build
         BUILD_COMMAND ninja -C <BINARY_DIR>/meson-build src/d3d9/libdxvk_d3d9.so.0.20701
         INSTALL_COMMAND ${CMAKE_COMMAND} -E copy
             <BINARY_DIR>/meson-build/src/d3d9/libdxvk_d3d9.so.0.20701

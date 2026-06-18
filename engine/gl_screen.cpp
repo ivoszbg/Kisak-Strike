@@ -209,6 +209,7 @@ void SCR_EndLoadingPlaque( void )
 //-----------------------------------------------------------------------------
 void SCR_UpdateScreen( void )
 {
+	fprintf(stderr, "DX_TRACE: SCR_UpdateScreen\n"); fflush(stderr);
 	R_StudioCheckReinitLightingCache();
 
 	// Always force the Gamma Table to be rebuilt. Otherwise,
@@ -227,6 +228,7 @@ void SCR_UpdateScreen( void )
 
 	if ( scr_disabled_for_loading )
 	{
+		fprintf(stderr, "DX_TRACE: scr_disabled_for_loading\n"); fflush(stderr);
 		if ( !Host_IsSinglePlayerGame() )
 		{
 			V_RenderVGuiOnly();

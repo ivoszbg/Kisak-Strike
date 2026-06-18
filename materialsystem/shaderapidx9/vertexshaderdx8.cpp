@@ -168,7 +168,7 @@ static FILE *GetDebugFileHandle( void )
 }
 #endif // PROFILE_SHADER_CREATE
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 	// mat_autoload_glshaders instructs the engine to load a cached shader table at startup
 	// it will try for glshaders.cfg first, then fall back to glbaseshaders.cfg if not found
 ConVar mat_autoload_glshaders( "mat_autoload_glshaders", "1" );
@@ -333,7 +333,12 @@ static HardwareShader_t CreateD3DVertexShader( DWORD *pByteCode, int numBytes, c
 	#ifdef _GAMECONSOLE
 		HRESULT hr = Dx9Device()->CreateVertexShader( pByteCode, (IDirect3DVertexShader9 **)&hShader );
 	#else
+		Warning( "DX_TRACE: CreateVertexShader(%s) bytes=%d\n", pShaderName ? pShaderName : "null", numBytes );
 		HRESULT hr = Dx9Device()->CreateVertexShader( pByteCode, (IDirect3DVertexShader9 **)&hShader, pShaderName );
+		if ( FAILED(hr) )
+			Warning( "DX_TRACE: CreateVertexShader(%s) FAILED hr=0x%x\n", pShaderName ? pShaderName : "null", hr );
+		else
+			Warning( "DX_TRACE: CreateVertexShader(%s) SUCCESS\n", pShaderName ? pShaderName : "null", hr );
 	#endif
 
 	#endif
@@ -447,7 +452,12 @@ static HardwareShader_t CreateD3DPixelShader( DWORD *pByteCode, unsigned int nCe
 #if defined(_X360)
 		HRESULT hr = Dx9Device()->CreatePixelShader( pByteCode, ( IDirect3DPixelShader ** )&shader );
 #else
+		Warning( "DX_TRACE: CreatePixelShader(%s) bytes=%d\n", pShaderName ? pShaderName : "null", numBytes );
 		HRESULT hr = Dx9Device()->CreatePixelShader( pByteCode, ( IDirect3DPixelShader ** )&shader, pShaderName );
+		if ( FAILED(hr) )
+			Warning( "DX_TRACE: CreatePixelShader(%s) FAILED hr=0x%x\n", pShaderName ? pShaderName : "null", hr );
+		else
+			Warning( "DX_TRACE: CreatePixelShader(%s) SUCCESS\n", pShaderName ? pShaderName : "null", hr );
 #endif
 	#endif
 	
@@ -602,7 +612,7 @@ public:
 
 	virtual void				AddShaderComboInformation( const ShaderComboSemantics_t *pSemantics );
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 	virtual void				DoStartupShaderPreloading();
 #endif
 
@@ -3789,15 +3799,19 @@ void	CShaderManager::SaveShaderCache( char *cacheName )
 
 bool	CShaderManager::LoadShaderCache( char *cacheName )
 {
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
+	Warning( "DX_TRACE: LoadShaderCache(%s)\n", cacheName );
 	KeyValues *pProgramCache = new KeyValues( "glshadercache" );
 	bool found = pProgramCache->LoadFromFile( g_pFullFileSystem, cacheName, "MOD" );
 
 	if ( !found )
 	{
 		DevWarning( "Could not load program cache file %s\n", cacheName );
+		Warning( "DX_TRACE: LoadShaderCache(%s) FAILED\n", cacheName );
 		return false;
 	}
+
+	Warning( "DX_TRACE: LoadShaderCache(%s) found, loading\n", cacheName );
 
 	// walk the table..
 	// To take advantage of OpenGL implementations building GLSL shaders in parallel, we have 3 stages:
@@ -3896,10 +3910,14 @@ bool	CShaderManager::LoadShaderCache( char *cacheName )
 						// Keep track of vertex and pixel shaders we need to link
 						shaderPairList.AddToTail( CUtlKeyValuePair<HardwareShader_t, HardwareShader_t>( hardwareVertexShader, hardwarePixelShader ) );
 
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 						if (S_OK != Dx9Device()->LinkShaderPair( (IDirect3DVertexShader9 *)hardwareVertexShader, (IDirect3DPixelShader9 *)hardwarePixelShader ))
 						{
 							DevWarning( "Could not link OpenGL shaders\n" );
 						}
+#else
+						(void)hardwareVertexShader; (void)hardwarePixelShader;
+#endif
 					}
 				}
 				else
@@ -3925,7 +3943,11 @@ bool	CShaderManager::LoadShaderCache( char *cacheName )
 		HardwareShader_t hardwareVertexShader = shaderPairList[i].m_key;
 		HardwareShader_t hardwarePixelShader = shaderPairList[i].m_value;
 
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( USE_DXVK )
 		Dx9Device()->ValidateShaderPair( (IDirect3DVertexShader9 *)hardwareVertexShader, (IDirect3DPixelShader9 *)hardwarePixelShader );
+#else
+		(void)hardwareVertexShader; (void)hardwarePixelShader;
+#endif
 	}
 
 	pProgramCache->deleteThis();
@@ -4675,9 +4697,10 @@ void CShaderManager::AddShaderComboInformation( const ShaderComboSemantics_t *pS
 	}
 }
 
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( USE_DXVK )
 void	CShaderManager::DoStartupShaderPreloading()
 {
+	Warning( "DX_TRACE: DoStartupShaderPreloading called\n" );
 	if (mat_autoload_glshaders.GetInt())
 	{
 #if defined( OSX )
