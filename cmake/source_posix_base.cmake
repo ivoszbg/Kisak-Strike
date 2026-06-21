@@ -20,7 +20,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif(NOT CMAKE_BUILD_TYPE)
 
 #-Werror=return-type - Set these warnings to ERRORS because they can ruin your stack/day
-set(LINUX_FLAGS_COMMON " -ffast-math -march=native -Wno-invalid-offsetof -Wno-ignored-attributes -Wno-enum-compare -Werror=return-type ")
+set(LINUX_FLAGS_COMMON " -mcx16 -Wno-invalid-offsetof -Wno-ignored-attributes -Wno-enum-compare -Werror=return-type ")
 set(LINUX_DEBUG_FLAGS " -ggdb -g3 -fno-eliminate-unused-debug-symbols ")
 
 #$Configuration "Debug"
@@ -30,7 +30,7 @@ if (CMAKE_BUILD_TYPE STREQUAL "DEBUG")
     if( OSXALL )
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -gdwarf-2 -g2 -Og -march=native")
     elseif( LINUXALL )
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Og ${LINUX_DEBUG_FLAGS} ${LINUX_FLAGS_COMMON}")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O1 ${LINUX_DEBUG_FLAGS} ${LINUX_FLAGS_COMMON}")
     endif()
 #$Configuration "Release"
 else()
@@ -47,7 +47,7 @@ else()
                 # O3 on mcst-lcc approximately equal to O2 at gcc X86/ARM
                 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 ${LINUX_FLAGS_COMMON}")
             else()
-                set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 ${LINUX_DEBUG_FLAGS} ${LINUX_FLAGS_COMMON}")
+                set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O1 ${LINUX_DEBUG_FLAGS} ${LINUX_FLAGS_COMMON}")
             endif()
         endif()
     endif()

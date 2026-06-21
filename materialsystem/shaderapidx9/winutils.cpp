@@ -10,6 +10,25 @@
 
 #include "appframework/ilaunchermgr.h"
 
+#ifdef DX_TO_VK_ABSTRACTION
+#include "SDL.h"
+
+	BOOL GetClientRect( HWND hWnd, RECT *lpRect )
+{
+	SDL_Window *window = (SDL_Window *)hWnd;
+	int w, h;
+	SDL_GetWindowSize( window, &w, &h );
+	if ( lpRect )
+	{
+		lpRect->left = 0;
+		lpRect->top = 0;
+		lpRect->right = w;
+		lpRect->bottom = h;
+	}
+	return TRUE;
+}
+#endif
+
 void GlobalMemoryStatus( MEMORYSTATUS *pOut )
 {
 	//cheese: return 2GB physical
@@ -22,14 +41,12 @@ void Sleep( unsigned int ms )
 	ThreadSleep( ms );
 }
 
-bool IsIconic( VD3DHWND hWnd )
+bool IsIconic( HWND hWnd )
 {
-	// FIXME for now just act non-minimized all the time
-	//DebuggerBreak();
 	return false;
 }
 
-BOOL ClientToScreen( VD3DHWND hWnd, LPPOINT pPoint )
+BOOL ClientToScreen( HWND hWnd, LPPOINT pPoint )
 {
 	DebuggerBreak();
 	return true;
@@ -44,11 +61,5 @@ void* GetCurrentThread()
 void SetThreadAffinityMask( void *hThread, int nMask )
 {
 	DebuggerBreak();
-}
-
-bool GUID::operator==( const struct _GUID &other ) const
-{
-	DebuggerBreak();
-	return memcmp( this, &other, sizeof( GUID ) ) == 0;
 }
 #endif

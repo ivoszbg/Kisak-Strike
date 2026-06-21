@@ -6,13 +6,19 @@
 #ifndef WINUTILS_H
 #define WINUTILS_H
 
-#include "togl/rendermechanism.h"
+#include "tier0/platform.h"
+#include <d3d9.h>
 
 #if !defined(_WIN32)
 
 	void Sleep( unsigned int ms );
-	bool IsIconic( VD3DHWND hWnd );
-	BOOL ClientToScreen( VD3DHWND hWnd, LPPOINT pPoint );
+	bool IsIconic( HWND hWnd );
+	BOOL ClientToScreen( HWND hWnd, LPPOINT pPoint );
+
+	#ifdef DX_TO_VK_ABSTRACTION
+		BOOL GetClientRect( HWND hWnd, RECT *lpRect );
+	#endif
+
 	void* GetCurrentThread();
 	void SetThreadAffinityMask( void *hThread, int nMask );
 	void GlobalMemoryStatus( MEMORYSTATUS *pOut );

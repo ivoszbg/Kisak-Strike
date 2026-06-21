@@ -51,8 +51,8 @@ target_sources(${OUTBINNAME} PRIVATE "${SRCDIR}/public/filesystem_init.cpp")
 target_sources(${OUTBINNAME} PRIVATE "launcher.cpp")
 target_sources(${OUTBINNAME} PRIVATE "reslistgenerator.cpp")
 
-target_link_libraries(${OUTBINNAME} appframework_client tier1_client tier2_client tier3_client interfaces_client )
+target_link_libraries(${OUTBINNAME} libtier0_client libvstdlib_client appframework_client tier1_client tier2_client tier3_client interfaces_client )
 target_link_libraries(${OUTBINNAME} ${LIBPUBLIC}/libsteam_api.so) # Link to proprietary steamapi
-if( NOT IS_LIB_PROJECT AND GL )
+if( NOT IS_LIB_PROJECT AND GL AND NOT POSIX )
     target_link_libraries(${OUTBINNAME} libtogl_client) # Link to precompiled togl
 endif()

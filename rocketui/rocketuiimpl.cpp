@@ -5,7 +5,7 @@
 #endif
 
 #include "rocketsystem.h"
-#include "rocketrender.h"
+#include "rocketrenderD3D9.h"
 #include "rocketfilesystem.h"
 
 #include <RmlUi/Core.h>
@@ -229,14 +229,13 @@ InitReturnVal_t RocketUIImpl::Init( void )
     // Default width/height, these get updated in the DeviceCallbacks
     int width = 1920;
     int height = 1080;
-    RocketRender::m_Instance.SetScreenSize( width, height );
-    RocketRender::m_Instance.SetContext( m_pLauncherMgr->GetMainContext() );
+    RocketRenderD3D9::m_Instance.SetScreenSize( width, height );
 
     // Allocate and store system cursors so we can swap to them on the fly
     RocketSystem::m_Instance.InitCursors();
 
     Rml::SetFileInterface( &RocketFileSystem::m_Instance );
-    Rml::SetRenderInterface( &RocketRender::m_Instance );
+    Rml::SetRenderInterface( &RocketRenderD3D9::m_Instance );
     Rml::SetSystemInterface( &RocketSystem::m_Instance );
 
     if ( !Rml::Initialise() )
@@ -502,46 +501,9 @@ void RocketUIImpl::RenderHUDFrame()
 
     m_ctxCurrent = m_ctxHud;
 
-#if defined ( DX_TO_GL_ABSTRACTION )
-    m_pDevice->SaveGLState();
-    RocketRender::m_Instance.PrepareGLState();
-#endif
-
-    //CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
-    //ShaderStencilState_t state;
-
-    //// Setup the Matrix/Ortho
-    //StartDrawing();
-//
-    //// Clear z + stencil buffer
-    //pRenderContext->ClearBuffers( false, true, true );
-//
-    //state.m_bEnable = true;
-    //state.m_FailOp = SHADER_STENCILOP_KEEP;
-    //state.m_ZFailOp = SHADER_STENCILOP_KEEP;
-    //state.m_PassOp = SHADER_STENCILOP_SET_TO_REFERENCE;
-    //state.m_CompareFunc = SHADER_STENCILFUNC_GEQUAL;
-    //state.m_nReferenceValue = 0;
-    //state.m_nTestMask = 0xFFFFFFFF;
-    //state.m_nWriteMask = 0xFFFFFFFF;
-    //pRenderContext->SetStencilState( state );
-
-    //TODO: don't update here. update only after input or new elements
-    //m_ctxHud->Update();
-    //m_ctxMenu->Update();
-
+    RocketRenderD3D9::m_Instance.BeginFrame();
     m_ctxHud->Render();
-    //m_ctxMenu->Render();
-
-    // Reset stencil to normal
-    //state.m_bEnable = false;
-    //pRenderContext->SetStencilState( state );
-//
-    //FinishDrawing();
-
-#if defined ( DX_TO_GL_ABSTRACTION )
-    m_pDevice->RestoreGLState();
-#endif
+    RocketRenderD3D9::m_Instance.EndFrame();
 }
 
 void RocketUIImpl::RenderMenuFrame()
@@ -551,19 +513,9 @@ void RocketUIImpl::RenderMenuFrame()
 
     m_ctxCurrent = m_ctxMenu;
 
-#if defined ( DX_TO_GL_ABSTRACTION )
-    m_pDevice->SaveGLState();
-    RocketRender::m_Instance.PrepareGLState();
-#endif
-
-    //TODO: don't update here. update only after input or new elements
-    //m_ctxMenu->Update();
-
+    RocketRenderD3D9::m_Instance.BeginFrame();
     m_ctxMenu->Render();
-
-#if defined ( DX_TO_GL_ABSTRACTION )
-    m_pDevice->RestoreGLState();
-#endif
+    RocketRenderD3D9::m_Instance.EndFrame();
 }
 
 bool RocketUIImpl::ReloadDocuments()
@@ -628,17 +580,17 @@ void RocketUIImpl::RemoveDeviceDependentObject(IShaderDeviceDependentObject *pOb
 
 void RocketUIImpl::SetRenderingDevice(IDirect3DDevice9 *pDevice, D3DPRESENT_PARAMETERS *pPresentParameters, HWND hWnd)
 {
-    // This is how pDevice gets initialized :)
-    if( !pDevice || m_pDevice != pDevice )
+    m_pDevice = pDevice;
+
+    // Initialize the D3D9 renderer with the device
+    if ( pDevice )
     {
-        m_pDevice = pDevice;
+        RocketRenderD3D9::m_Instance.Initialize( pDevice );
+
+        D3DVIEWPORT9 viewport;
+        pDevice->GetViewport( &viewport );
+        SetScreenSize( viewport.Width, viewport.Height );
     }
-
-    //TODO: Do we need to reset rocketui here?
-
-    D3DVIEWPORT9 viewport;
-    pDevice->GetViewport( &viewport );
-    SetScreenSize( viewport.Width, viewport.Height );
 }
 
 void RocketUIImpl::SetScreenSize(int width, int height)
@@ -648,7 +600,7 @@ void RocketUIImpl::SetScreenSize(int width, int height)
     m_ctxHud->SetDimensions( Rml::Vector2i( width, height ) );
     m_ctxMenu->SetDimensions( Rml::Vector2i( width, height ) );
 
-    RocketRender::m_Instance.SetScreenSize( width, height );
+    RocketRenderD3D9::m_Instance.SetScreenSize( width, height );
 }
 
 void RocketUIImpl::ToggleDebugger()

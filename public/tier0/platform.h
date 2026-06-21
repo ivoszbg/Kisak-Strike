@@ -9,6 +9,8 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
+#pragma once
+
 #if defined(__x86_64__) || defined(_WIN64) || defined(__e2k__)
 #define PLATFORM_64BITS 1
 #endif
@@ -1274,10 +1276,6 @@ PLATFORM_INTERFACE void Plat_MessageBox( const char *pTitle, const tchar *pMessa
 #define _wtoi(arg) wcstol(arg, NULL, 10)
 #define _wtoi64(arg) wcstoll(arg, NULL, 10)
 
-#ifndef _PS3
-typedef uintp HMODULE;
-#endif
-typedef void *HANDLE;
 #define __cdecl
 
 #if !defined( _snprintf )	// some vpc's define this on the command line
@@ -1290,6 +1288,7 @@ typedef void *HANDLE;
 #include <errno.h>
 #endif
 
+#include <windows.h>
 
 #endif // PLATFORM_POSIX
 

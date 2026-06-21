@@ -30,7 +30,7 @@ elseif( USE_ROCKETUI )
 endif()
 add_definitions(-DVERSION_SAFE_STEAM_API_INTERFACES)
 
-if( GL )
+if( GL AND NOT POSIX )
     add_definitions(-DGL_GLEXT_PROTOTYPES -DDX_TO_GL_ABSTRACTION)
 endif()
 if( NOT POSIX )

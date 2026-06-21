@@ -19,7 +19,7 @@ if( NOT IS_LIB_PROJECT AND GL )
     #		$AdditionalProjectDependencies	"$BASE;togl"	[!$IS_LIB_PROJECT && $GL]
 endif()
 
-if( (WINDOWS AND GL) OR LINUXALL )
+if( (WINDOWS AND GL) )
     add_definitions(-DVERSION_SAFE_STEAM_API_INTERFACES -DDX_TO_GL_ABSTRACTION)
 endif()
 if( CSTRIKE_TRUNK_BUILD OR CSTRIKE_STAGING_BUILD )

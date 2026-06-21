@@ -5,7 +5,6 @@ set(SRCDIR "${CMAKE_CURRENT_SOURCE_DIR}/../")
 set(CMAKE_MODULE_PATH ${SRCDIR}/cmake)
 set(OUTBINDIR ${SRCDIR}/../game/bin)
 set(OUTBINNAME "rocketui_client")
-#set(DONT_DOWNGRADE_ABI "1")
 
 #dont need to build this when building dedicated server
 if( DEDICATED )
@@ -13,6 +12,10 @@ if( DEDICATED )
 endif()
 
 include_directories(${SRCDIR}/thirdparty/RmlUi/Include)
+include_directories(${SRCDIR}/public)
+include_directories(${SRCDIR}/public/togl)
+include_directories(${SRCDIR}/materialsystem)
+include_directories(${SRCDIR}/vtf)
 
 include(${CMAKE_MODULE_PATH}/detect_platform.cmake)
 include(${CMAKE_MODULE_PATH}/source_dll_base.cmake)
@@ -25,16 +28,12 @@ target_sources(${OUTBINNAME} PRIVATE rocketfilesystem.cpp)
 target_sources(${OUTBINNAME} PRIVATE customelements/KisakConvarSetting.cpp)
 target_sources(${OUTBINNAME} PRIVATE customelements/KisakURL.cpp)
 
-if( POSIX )
-    #OpenGL rendering imp
-    target_sources(${OUTBINNAME} PRIVATE rocketrenderGL.cpp)
-    target_link_libraries(${OUTBINNAME} SDL2)
-else()
-    message(FATAL_ERROR "not implemented for windows")
-endif()
+#Engine render backend (D3D9 through DXVK-native)
+target_sources(${OUTBINNAME} PRIVATE rocketrenderD3D9.cpp)
 
-#target_link_libraries(${OUTBINNAME} ${SRCDIR}/thirdparty/RmlUi/build/libRmlCore.so)
-target_link_libraries(${OUTBINNAME} RmlCore RmlDebugger) #thirdparty/RmlUI
-
-#target_link_libraries(${OUTBINNAME} ${SRCDIR}/thirdparty/RmlUi/build/libRmlDebugger.so)
-target_link_libraries(${OUTBINNAME} GL tier2_client tier3_client libtogl_client)
+target_link_libraries(${OUTBINNAME} PRIVATE RmlCore RmlDebugger SDL2)
+target_link_libraries(${OUTBINNAME} PRIVATE dxvk_d3d9)
+target_link_libraries(${OUTBINNAME} PRIVATE
+    libtier0_client libvstdlib_client tier1_client tier2_client tier3_client
+    interfaces_client appframework_client mathlib_client
+)

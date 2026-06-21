@@ -22,6 +22,15 @@ project(KisakStrike)
 
 include(kisak-strike-build-options.cmake)
 
+# dxvk-native integration - replaces OpenGL backend with Vulkan via DXVK
+if( UNIX AND NOT APPLE )
+    add_definitions(-DDX_TO_VK_ABSTRACTION)
+    include_directories(
+        "${CMAKE_SOURCE_DIR}/thirdparty/dxvk-native-1.9.2b/include/native/windows"
+        "${CMAKE_SOURCE_DIR}/thirdparty/dxvk-native-1.9.2b/include/native/directx"
+    )
+endif()
+
 add_subdirectory(appframework)
 add_subdirectory(external/crypto++-5.61)
 add_subdirectory(interfaces)
@@ -80,8 +89,11 @@ add_subdirectory(scenefilecache)
 add_subdirectory(serverbrowser)
 add_subdirectory(soundemittersystem)
 add_subdirectory(studiorender)
-add_subdirectory(togl)
+add_subdirectory(thirdparty/dxvk-native-1.9.2b)
+add_subdirectory(thirdparty/d3dx)
 add_subdirectory(vguimatsurface)
+
+
 add_subdirectory(vscript)
 
 add_subdirectory(game/client) #CSGO Client

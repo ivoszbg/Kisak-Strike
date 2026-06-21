@@ -10,7 +10,7 @@ elseif( WINDOWS AND QUICKTIME_WINDOWS )
 
 endif()
 
-if( GL )
+if( GL AND NOT POSIX )
     add_definitions(-DGL_GLEXT_PROTOTYPES -DDX_TO_GL_ABSTRACTION)
 endif()
 if( SDL )

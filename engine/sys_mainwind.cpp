@@ -1261,6 +1261,10 @@ bool CGame::CreateGameWindow( void )
 		Q_strncpy( windowName, modinfo->GetString("game"), sizeof(windowName) );
 	}
 
+	#if defined( DX_TO_VK_ABSTRACTION )
+		V_strcat( windowName, " - Vulkan", sizeof( windowName ) );
+	#endif
+
 	if (!windowName[0])
 	{
 		Q_strncpy( windowName, "HALF-LIFE 2", sizeof(windowName) );
@@ -2536,11 +2540,7 @@ bool CGame::Shutdown( void )
 
 void *CGame::GetMainWindow( void )
 {
-#if defined( LINUX )
-	return 0;
-#else
 	return (void*)m_hWindow;
-#endif
 }
 
 #if defined(USE_SDL)

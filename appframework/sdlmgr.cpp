@@ -5,12 +5,13 @@
 //=============================================================================//
 
 #include "SDL.h"
-#include "SDL_opengl.h"
+#include "SDL_vulkan.h"
 
 #include "appframework/ilaunchermgr.h"
 #include "tier1/keyvalues.h"
 #include "filesystem.h"
 
+#include "materialsystem/imaterialsystem.h"
 #include "togl/rendermechanism.h"
 #include "tier0/fasttimer.h"
 
@@ -18,35 +19,8 @@
 // NOTE: This has to be the last file included! (turned off below, since this is included like a header)
 #include "tier0/memdbgon.h"
 
-#ifdef GLMPRINTF
-#undef GLMPRINTF
-#endif
-
-#if GLMDEBUG
-#define GLMPRINTF(args)	printf args
-#else
-#define GLMPRINTF(args)
-#endif
-
-ConVar gl_blit_halfx( "gl_blit_halfx", "0" );
-ConVar gl_blit_halfy( "gl_blit_halfy", "0" );
-ConVar gl_swapdebug( "gl_swapdebug", "0");
-ConVar gl_swaplimit( "gl_swaplimit", "0");
-ConVar gl_swapinterval( "gl_swapinterval", "0");
-ConVar gl_swaplimit_mt( "gl_swaplimit_mt", "3");
-ConVar gl_disable_forced_vsync( "gl_disable_forced_vsync", "0" );
-ConVar gl_swaptear( "gl_swaptear", "1" );
-
 ConVar sdl_double_click_size( "sdl_double_click_size", "2" );
 ConVar sdl_double_click_time( "sdl_double_click_time", "400" );
-
-#if defined( DX_TO_GL_ABSTRACTION )
-COpenGLEntryPoints *gGL = NULL;
-#endif
-
-#if defined( WIN32 ) && defined( DX_TO_GL_ABSTRACTION )
-#define PATH_MAX MAX_PATH
-#endif
 
 static void DebugPrintf( const char *pMsg, ... )
 {
@@ -92,66 +66,8 @@ class LinuxAppFuncLogger
 #endif
 
 
-#if defined( DX_TO_GL_ABSTRACTION )
-void	CheckGLError( int line )
-{
-	SDLAPP_FUNC;
-
-	// Don't check this in enabled! glGetError() is extremely slow with threaded drivers.
-	return;
-	//char errbuf[1024];
-
-	//borrowed from GLMCheckError.. slightly different
-	
-	
-	GLenum errorcode = (GLenum)gGL->glGetError();
-	//GLenum errorcode2 = 0;
-	if ( errorcode != GL_NO_ERROR )
-	{
-		const char	*decodedStr = GLMDecode( eGL_ERROR, errorcode );
-
-		printf( "\n(%d) GL Error %08x = '%s'", line, errorcode, decodedStr );
-	}
-}
-#endif
-
 //-----------------------------------------------------------------------------
 #if !defined( DEDICATED )
-
-void *VoidFnPtrLookup_GlMgr( const char *libname, const char *fn, bool &okay, const bool bRequired, void *fallback)
-{
-	void *retval = NULL;
-	if ((!okay) && (!bRequired))  // always look up if required (so we get a complete list of crucial missing symbols).
-		return NULL;
-
-	// The SDL path would work on all these platforms, if we were using SDL there, too...
-#if defined( USE_SDL )
-	// SDL does the right thing, so we never need to use tier0 in this case.
-	retval = SDL_GL_GetProcAddress(fn);
-	//printf("CDynamicFunctionOpenGL: SDL_GL_GetProcAddress(\"%s\") returned %p\n", fn, retval);
-	if ((retval == NULL) && (fallback != NULL))
-	{
-		//printf("CDynamicFunctionOpenGL: Using fallback %p for \"%s\"\n", fallback, fn);
-		retval = fallback;
-	}
-#else
-    // there's no glXGetProcAddress() equivalent for Mac OS X...it's just dlopen(), basically. Let tier0 handle that.
-    retval = VoidFnPtrLookup_Tier0( fn, (void *) fallback);
-    #error Unimplemented
-#endif
-
-	// Note that a non-NULL response doesn't mean it's safe to call the function!
-	//  You always have to check that the extension is supported;
-	//  an implementation MAY return NULL in this case, but it doesn't have to (and doesn't, with the DRI drivers).
-	okay = (okay && (retval != NULL));
-	if (bRequired && !okay)
-	{
-		// We can't continue execution, because one or more GL function pointers will be NULL.
-		Error( "Could not find required OpenGL entry point '%s'! Either your video card is unsupported, or your OpenGL driver needs to be updated.\n", fn);
-	}
-	
-	return retval;
-}
 
 class CSDLMgr : public ILauncherMgr
 {
@@ -197,19 +113,7 @@ public:
 	virtual void RenderedSize( uint &width, uint &height, bool set );	// either set or retrieve rendered size value (from dxabstract)
 	virtual void DisplayedSize( uint &width, uint &height );			// query backbuffer size (window size whether FS or windowed)
 
-#if defined( DX_TO_GL_ABSTRACTION )
-	virtual void GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *countOut, GLMRendererInfoFields *rendInfoOut );
-
-	virtual PseudoGLContextPtr	GetMainContext();
-	// Get the NSGLContext for a window's main view - note this is the carbon windowref as an argument
-	virtual PseudoGLContextPtr GetGLContextForWindow( void* windowref ) { return (PseudoGLContextPtr)m_GLContext; }
-	virtual PseudoGLContextPtr CreateExtraContext();
-	virtual void DeleteContext( PseudoGLContextPtr hContext );
-	virtual bool MakeContextCurrent( PseudoGLContextPtr hContext );
-	virtual GLMDisplayDB *GetDisplayDB( void );
-
-	virtual void ShowPixels( CShowPixelsParams *params );
-#endif
+	virtual void *GetMainContext() { return NULL; }
 
 	virtual void GetStackCrawl( CStackCrawlParams *params );
 
@@ -261,12 +165,6 @@ public:
 		
 private:
 	void handleKeyInput( const SDL_Event &event );
-
-#if defined( DX_TO_GL_ABSTRACTION )
-	SDL_GLContext m_GLContext;
-	GLuint m_readFBO;
-	GLMDisplayDB *m_displayDB;
-#endif
 
 #if defined( OSX )
 	bool					m_force_vsync;				// true if 10.6.4 + bad NV driver
@@ -464,15 +362,8 @@ InitReturnVal_t CSDLMgr::Init()
 		if (SDL_Init(SDL_INIT_VIDEO) == -1)
 			Error( "SDL_Init(SDL_INIT_VIDEO) failed: %s", SDL_GetError() );
 
-#if defined( DX_TO_GL_ABSTRACTION )
-		if ( CommandLine()->FindParm( "-gl_debug" ) )
-		{
-			SDL_GL_SetAttribute( SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG );
-		}
-
-		if (SDL_GL_LoadLibrary(NULL) == -1)
-			Error( "SDL_GL_LoadLibrary(NULL) failed: %s", SDL_GetError() );
-#endif
+		if (SDL_Vulkan_LoadLibrary(NULL) == -1)
+			Error( "SDL_Vulkan_LoadLibrary(NULL) failed: %s", SDL_GetError() );
 	}
 
 	if ( !m_bTextMode )
@@ -483,12 +374,6 @@ InitReturnVal_t CSDLMgr::Init()
 	{
 		m_bForbidMouseGrab = false;
 	}
-
-#if defined( DX_TO_GL_ABSTRACTION )
-	m_GLContext = NULL;
-	m_readFBO = 0;
-	m_displayDB = NULL;
-#endif
 
 	m_bCursorVisible = true;
 	m_bSetMouseVisibleCalled = false;
@@ -512,7 +397,6 @@ InitReturnVal_t CSDLMgr::Init()
 	m_rendererHeight = 0;
 	m_WindowWidth = 0;
 	m_WindowHeight = 0;
-	m_pixelFormatAttribCount = 0;
 	m_lastKnownSwapInterval = -2;
 	m_lastKnownSwapLimit = -1;
 	m_flMouseXScale = 1.0f;
@@ -537,41 +421,6 @@ InitReturnVal_t CSDLMgr::Init()
 			
 	m_flPrevGLSwapWindowTime = 0.0f;
 
-	memset(m_pixelFormatAttribs, '\0', sizeof (m_pixelFormatAttribs));
-
-	int *attCursor = m_pixelFormatAttribs;
-
-#define SET_GL_ATTR(key,value) \
-	*(attCursor++) = (int) (key); \
-	*(attCursor++) = (int) (value);
-
-	SET_GL_ATTR(SDL_GL_RED_SIZE, 8);
-	SET_GL_ATTR(SDL_GL_GREEN_SIZE, 8);
-	SET_GL_ATTR(SDL_GL_BLUE_SIZE, 8);
-	SET_GL_ATTR(SDL_GL_ALPHA_SIZE, 8);
-	SET_GL_ATTR(SDL_GL_DOUBLEBUFFER, 1);
-
-#ifdef OSX
-	// no explicit depth buffer is needed since FBO RT's are made for that
-	SET_GL_ATTR(SDL_GL_DEPTH_SIZE, 0);
-#else
-	SET_GL_ATTR(SDL_GL_DEPTH_SIZE, 24);
-	SET_GL_ATTR(SDL_GL_STENCIL_SIZE, 8);
-#endif
-
-	SET_GL_ATTR(SDL_GL_ACCELERATED_VISUAL, 1);
-
-//	Disabled due to reports of failures on some Intel GPU's on Linux.
-//	SET_GL_ATTR(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
-#undef SET_GL_ATTR
-
-
-	m_pixelFormatAttribCount = (attCursor - &m_pixelFormatAttribs[0]) / 2;
-
-	// we need a GL context before we dig down further, since we're calling
-	//  GL entry points, but the game hasn't made a window yet. So it's time
-	//  to make a window! We make a 640x480 one here, and later, when asked
-	//  to really actually make a window, we just resize the one we built here.
     if ( !CreateHiddenGameWindow( "", true, 640, 480 ) )
 		Error( "CreateGameWindow failed" );
 
@@ -612,12 +461,8 @@ void CSDLMgr::Shutdown()
 	SDL_FreeCursor( m_hSystemArrowCursor );
 #endif
 
-	if (gGL && m_readFBO)
-		gGL->glDeleteFramebuffersEXT(1, &m_readFBO);
-	m_readFBO = 0;
-
 	DestroyGameWindow();
-	SDL_GL_UnloadLibrary();
+	SDL_Vulkan_UnloadLibrary();
 	SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
@@ -687,32 +532,17 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 
 	m_bFullScreen = !bWindowed;
 
-	// Always make the fullscreen dimensions match the current
-	// state of the display. We'll render to a texture for whatever
-	// resolution the user _actually_ wants and stretchblt it to the
-	// real screen from there.
 	SDL_DisplayMode mode;
 	if (m_bFullScreen)
 	{
 		SDL_GetWindowDisplayMode(m_Window, &mode);
 	}
 
-#if defined( DX_TO_GL_ABSTRACTION )
-	// Set up GL context...
-	const int *attrib = m_pixelFormatAttribs;
-	for (int i = 0; i < m_pixelFormatAttribCount; i++, attrib += 2)
-		SDL_GL_SetAttribute((SDL_GLattr) attrib[0], attrib[1]);
-#endif
-
-	// no window yet? Create one now!
 	int displayindex = sdl_displayindex.GetInt();
 	displayindex = displayindex < 0 ? 0 : displayindex;
 	int x = SDL_WINDOWPOS_CENTERED_DISPLAY( displayindex );
 	int y = SDL_WINDOWPOS_CENTERED_DISPLAY( displayindex );
-	int flags = SDL_WINDOW_HIDDEN;
-#if defined( DX_TO_GL_ABSTRACTION )
-	flags |= SDL_WINDOW_OPENGL;
-#endif
+	int flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN;
 	m_Window = SDL_CreateWindow( pTitle, x, y, width, height,  flags );
 
 	if (m_Window == NULL)
@@ -721,29 +551,6 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 #if defined( LINUX )
 	SetAssertDialogParent( m_Window );
 #endif
-
-#ifdef OSX
-	GLMRendererInfoFields rendererInfo;
-	GetDisplayDB()->GetRendererInfo( 0, &rendererInfo );
-	//-----------------------------------------------------------------------------------------
-	//- enforce minimum system requirements : OS X 10.6.7, Snow Leopard Graphics Update, and no GMA950, X3100, ATI X1600/X1900, or NV G7x.
-	
-	if (!CommandLine()->FindParm("-glmnosystemcheck"))	// escape hatch
-	{
-		if ( rendererInfo.m_osComboVersion < 0x0A0607 )
-		{
-			Error( "This game requires OS X version 10.6.7 or higher" );
-			exit(1);
-		}
-		
-		// forbidden chipsets
-		if ( rendererInfo.m_atiR5xx || rendererInfo.m_intel95x || rendererInfo.m_intel3100 || rendererInfo.m_nvG7x )
-		{
-			Error( "This game does not support this type of graphics processor" );
-			exit(1);
-		}
-	}
-#endif
 	
 	if (m_bFullScreen)
 	{
@@ -751,119 +558,11 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 		SDL_SetWindowFullscreen(m_Window, SDL_TRUE);
 	}
 
-#if defined( DX_TO_GL_ABSTRACTION )
-	m_GLContext = SDL_GL_CreateContext(m_Window);
-	if (m_GLContext == NULL)
-		Error( "Failed to create GL context: %s", SDL_GetError() );
-
-	SDL_GL_MakeCurrent(m_Window, m_GLContext);
-
-	// !!! FIXME: note for later...we never delete this context anywhere, I think.
-	// !!! FIXME:  when we do get around to that, don't forget to delete/NULL gGL!
-
-    static CDynamicFunctionOpenGL< true, const GLubyte *( APIENTRY *)(GLenum name), const GLubyte * > glGetString( NULL, "glGetString");
-    static CDynamicFunctionOpenGL< true, GLvoid ( APIENTRY *)(GLenum pname, GLint *params), GLvoid > glGetIntegerv( NULL, "glGetIntegerv");
-
-	const char *pszString = ( const char * )glGetString(GL_VENDOR);
-	pszString = ( const char * )glGetString(GL_RENDERER);
-	pszString = ( const char * )glGetString(GL_VERSION);
-	pszString = ( const char * )glGetString(GL_EXTENSIONS);
-
-	GLint whichProfile = 0;
-	glGetIntegerv(GL_CONTEXT_PROFILE_MASK, &whichProfile);
-
-	// This comes up if SDL gets confused--this is just an early warning for what will be a hard failure later.
-	if ((whichProfile & GL_CONTEXT_COMPATIBILITY_PROFILE_BIT) == 0)
-	{
-		Warning( "SDL failed to create GL compatibility profile (whichProfile=%x!\n", whichProfile );
-	}
-
-	// If we specified -gl_debug, make sure the extension string is present now.
-	if ( CommandLine()->FindParm( "-gl_debug" ) )
-	{
-		Assert( V_strstr(pszString, "GL_ARB_debug_output") );
-	}
-
-	gGL = GetOpenGLEntryPoints(VoidFnPtrLookup_GlMgr);
-
-	// It is now safe to call any base GL entry point that's supplied by gGL.
-	// You still need to explicitly test for extension entry points, though!
-
-	if ( CommandLine()->FindParm( "-gl_dump_strings" ) )
-	{
-		DebugPrintf("GL_RENDERER: %s\n", (const char *) gGL->glGetString(GL_RENDERER));
-		DebugPrintf("GL_VENDOR: %s\n", (const char *) gGL->glGetString(GL_VENDOR));
-		DebugPrintf("GL_VERSION: %s\n", (const char *) gGL->glGetString(GL_VERSION));
-		const char *exts = (const char *) gGL->glGetString(GL_EXTENSIONS);
-		DebugPrintf("GL_EXTENSIONS:%s\n", exts ? "" : NULL);
-		if (exts)
-		{
-			for (const char *ptr = exts; *ptr; ptr++)
-				DebugPrintf("%c", *ptr == ' ' ? '\n' : *ptr);
-			DebugPrintf("\n");
-		}
-		DebugPrintf("\n");
-	}
-
-	gGL->glGenFramebuffersEXT(1, &m_readFBO);
-
-	gGL->glViewport(0, 0, width, height);    /* Reset The Current Viewport And Perspective Transformation */
-	gGL->glScissor(0, 0, width, height);    /* Reset The Current Viewport And Perspective Transformation */
-
-	// Blank out the initial window, so we're not looking at uninitialized
-	//  video RAM trash until we start proper drawing.
-	gGL->glClearColor(0,0,0,0);
-	gGL->glClear(GL_COLOR_BUFFER_BIT);
-	SDL_GL_SwapWindow(m_Window);
-	gGL->glClear(GL_COLOR_BUFFER_BIT);
-	SDL_GL_SwapWindow(m_Window);
-	gGL->glClear(GL_COLOR_BUFFER_BIT);
-	SDL_GL_SwapWindow(m_Window);
-#endif // DX_TO_GL_ABSTRACTION
-
 	m_WindowWidth = width;
 	m_WindowHeight = height;
 
 	return true;
 }
-
-#if defined( DX_TO_GL_ABSTRACTION )
-
-PseudoGLContextPtr	CSDLMgr::GetMainContext()
-{
-	SDLAPP_FUNC;
-
-	return (PseudoGLContextPtr)m_GLContext;
-}
-
-PseudoGLContextPtr CSDLMgr::CreateExtraContext()
-{
-	SDLAPP_FUNC;
-
-	return (PseudoGLContextPtr) SDL_GL_CreateContext(m_Window);
-}
-
-void CSDLMgr::DeleteContext( PseudoGLContextPtr hContext )
-{
-	SDLAPP_FUNC;
-
-	// Don't delete the main one.
-	if ( (SDL_GLContext)hContext != m_GLContext )
-	{
-		SDL_GL_MakeCurrent( m_Window, m_GLContext );
-		SDL_GL_DeleteContext( (SDL_GLContext) hContext );
-	}
-}
-
-bool CSDLMgr::MakeContextCurrent( PseudoGLContextPtr hContext )
-{
-	SDLAPP_FUNC;
-
-	// We only ever have one GL context on Linux at the moment, so don't spam these calls.
-	return SDL_GL_MakeCurrent(m_Window, (SDL_GLContext)hContext ) == 0;
-}
-
-#endif // DX_TO_GL_ABSTRACTION
 
 
 int CSDLMgr::GetEvents( CCocoaEvent *pEvents, int nMaxEventsToReturn, bool debugEvent )
@@ -1813,12 +1512,7 @@ void CSDLMgr::DestroyGameWindow()
 
 	if ( m_Window )
 	{
-		if (m_GLContext)
-		{
-			SDL_GL_MakeCurrent(m_Window, NULL);
-			SDL_GL_DeleteContext(m_GLContext);
-			m_GLContext = NULL;
-		}
+
 		SDL_SetWindowFullscreen(m_Window, SDL_FALSE);  // just in case.
 		SDL_SetWindowGrab(m_Window, SDL_FALSE);  // just in case.
 		SDL_DestroyWindow(m_Window);

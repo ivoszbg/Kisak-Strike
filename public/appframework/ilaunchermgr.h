@@ -26,9 +26,6 @@
 #include "appframework/iappsystem.h"
 #include "inputsystem/iinputsystem.h"
 
-#include "togl/glmgrbasics.h"
-#include "togl/glmdisplay.h"
-
 // if you rev this version also update materialsystem/cmaterialsystem.cpp CMaterialSystem::Connect as it defines the string directly
 #if defined( USE_SDL )
     #define  SDLMGR_INTERFACE_VERSION "SDLMgrInterface001"
@@ -37,9 +34,7 @@
 #endif
 
 
-class GLMDisplayDB;
 class CCocoaEvent;
-class CShowPixelsParams;
 class CStackCrawlParams;
 
 #if defined( USE_SDL )
@@ -65,18 +60,11 @@ public:
 	virtual bool CreateGameWindow( const char *pTitle, bool bWindowed, int width, int height ) = 0;
 #endif
 	
-	virtual void GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *countOut, GLMRendererInfoFields *rendInfoOut ) = 0;
-
-	// Get the NSGLContext for a window's main view - note this is the carbon windowref as an argument
-	virtual PseudoGLContextPtr GetGLContextForWindow( void* windowref ) = 0;
-	
 	// Get the next N events. The function returns the number of events that were filled into your array.
 	virtual int GetEvents( CCocoaEvent *pEvents, int nMaxEventsToReturn, bool debugEvents = false ) = 0;
 
 	// Set the mouse cursor position.
 	virtual void SetCursorPosition( int x, int y ) = 0;
-	
-	virtual void ShowPixels( CShowPixelsParams *params ) = 0;
 	
 #ifdef USE_SDL
 	virtual void SetWindowFullScreen( bool bFullScreen, int nWidth, int nHeight, bool bDesktopFriendlyFullscreen ) = 0;
@@ -97,16 +85,11 @@ public:
 	virtual void RenderedSize( uint &width, uint &height, bool set ) = 0;	// either set or retrieve rendered size value (from dxabstract)
 	virtual void DisplayedSize( uint &width, uint &height ) = 0;			// query backbuffer size (window size whether FS or windowed)
 	
-	virtual GLMDisplayDB *GetDisplayDB( void ) = 0;
-	
 	virtual void WaitUntilUserInput( int msSleepTime ) = 0;
 
-	virtual PseudoGLContextPtr	GetMainContext() = 0;
-	virtual PseudoGLContextPtr CreateExtraContext() = 0;
-	virtual void DeleteContext( PseudoGLContextPtr hContext ) = 0;
-	virtual bool MakeContextCurrent( PseudoGLContextPtr hContext ) = 0;
+	virtual void *GetMainContext() = 0;
 
-	virtual void GetStackCrawl( CStackCrawlParams *params ) = 0;	
+	virtual void GetStackCrawl( CStackCrawlParams *params ) = 0;
 
 	virtual void *GetWindowRef() = 0;
 

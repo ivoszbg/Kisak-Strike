@@ -18,7 +18,7 @@
 #include "igameevents.h"
 #include "tier1/utlpair.h"
 
-#include "rocketrender.h"
+#include "rocketrenderD3D9.h"
 
 #include "RmlUi/Core/ElementDocument.h"
 

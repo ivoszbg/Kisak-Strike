@@ -24,9 +24,11 @@ if( WINDOWS )
 endif()
 
 include_directories(../)
-add_definitions(-DSHADERAPIDX9 -DSHADER_DLL_EXPORT -DPROTECTED_THINGS_ENABLE -Dstrncpy=use_Q_strncpy_instead -D_snprintf=use_Q_snprintf_instead)
+add_definitions(-DSHADERAPIDX9 -DSHADER_DLL_EXPORT -DPROTECTED_THINGS_ENABLE)
 
-if( GL )
+if( POSIX )
+    # dxvk-native - D3D9 is provided by DXVK, no GL abstraction needed
+elseif( GL )
     add_definitions(-DGL_GLEXT_PROTOTYPES -DDX_TO_GL_ABSTRACTION)
 endif()
 
@@ -71,7 +73,9 @@ endif()
 if( WINDOWS OR POSIX )
     target_link_libraries(${OUTBINNAME} videocfg_client)
 endif()
-if( GL )
+if( POSIX )
+    target_link_libraries(${OUTBINNAME} dxvk_d3d9 d3dx appframework_client SDL2)
+elseif( GL )
     target_link_libraries(${OUTBINNAME} libtogl_client)
 endif()
 
